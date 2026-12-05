@@ -256,9 +256,11 @@ After mid-October the day-by-day mismatch stays low and flat: there is no
 slow climb that would look like aging, and no multi-day plateau that would
 look like a lasting change in how the sensors sit. Small bumps on a few days
 come from a handful of odd pulses, not from every pulse looking different.
-The next sections ask what humidity adds, which simple numbers a field board
-should report, whether ordinary room climate rewrites the peak, and how large
-a lasting local change a persistence alarm can catch.
+Under the percentile bands used later for alarming, roughly two pulses in a
+hundred look briefly odd on quiet weeks; they tend to land when the room air
+is moving faster and almost never last three cycles in a row. That pattern is
+why later alarm rules insist on persistence rather than a single odd pulse.
+The next section asks what humidity adds as a second look at the same chip.
 
 \\input{{figures/fig-shape-templates}}
 \\input{{figures/fig-shape-daily-rms}}

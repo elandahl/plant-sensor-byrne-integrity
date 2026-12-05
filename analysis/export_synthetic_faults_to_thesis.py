@@ -188,11 +188,11 @@ Each trial plants a change for six consecutive pulses (about three hours) and
 asks whether a persistence rule would alarm. ``Odd'' for temperature means a
 peak below the training 5th percentile or a time-to-peak above the 95th;
 for humidity, agreement outside the training 1st--99th band. An alarm requires
-at least three odd pulses in a row. That persistence is deliberate: about two
-in a hundred real pulses already look briefly odd when air moves, and those
-brief bumps almost never last three cycles. So the rule is built to catch
-\\emph{{lasting}} local changes, not one-off puffs---and it will miss short
-disturbances on purpose.
+at least three odd pulses in a row. That persistence is deliberate: as noted
+when scoring warm-up shape, about two in a hundred real pulses already look
+briefly odd when air moves, and those bumps almost never last three cycles.
+So the rule is built to catch \\emph{{lasting}} local changes, not one-off
+puffs---and it will miss short disturbances on purpose.
 
 Severity then steps from mild to severe. For each size we record two numbers:
 how often the planted fault is caught, and how often the same rule cries wolf
