@@ -19,6 +19,7 @@ Derived outputs land in sibling
 | `10_fan_test_detector.py` | `fan_test_detector.json`, `fan_test_detector.md` (rules frozen in `protocols/PREREG_FAN_TEST.md`; run once on the post-4-Dec download) |
 | `11_baseline_agreement.py` | integrity `derived/sensor_baseline_agreement/*` (Sensors 11 vs 12 pre-pulse baselines) |
 | `export_baseline_agreement_to_thesis.py` | same-room PDFs + `.tex` + `sections/05-same-room.tex` → thesis |
+| `export_sensor10_contrast_to_thesis.py` | Sensor 10 daily peak + baseline vs 11/12 → thesis |
 | `07_humidity_channel.py` | `humidity_features.csv`, `humidity_channel.json`, `humidity_channel.md` |
 | `03_simple_features.py` | `simple_features.csv`, `simple_features.json`, `simple_features.md` |
 | `09_room_effects.py` | `room_effects.csv`, `room_effects.json`, `room_effects.md` |

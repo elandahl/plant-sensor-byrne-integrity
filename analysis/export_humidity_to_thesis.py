@@ -93,7 +93,7 @@ def plot_pulse_humidity(payload: dict, pdf: Path) -> None:
             color="0.45",
             lw=1.4,
             ls="--",
-            label="Predicted if water content is fixed",
+            label="Predicted if vapor pressure fixed",
         )
         ax.axhline(0, color="0.7", lw=0.8)
         ax.axvspan(0.0, 5.0, color="0.9", zorder=0)
@@ -271,9 +271,10 @@ One gradual change does appear: Sensor~11's humidity reading got slower to
 follow the warming from late October to late November (the early-window ratio
 fell), then partly recovered in early December. Sensor~12 stayed steadier. The
 later agreement ratio stayed near 1.0 on each chip. Temperature warm-ups showed
-no matching slow drift. Whether that slowdown is harmless local physics or an
-early warning is left open on purpose; the next section asks whether the two
-boards still saw the same room air while it was happening.
+no matching slow drift. Whether that slowdown is harmless heater-local physics
+or a change in dynamic humidity fidelity is left open on purpose; the next
+section asks whether the two boards still agreed on slow heater-off room
+readings while it was happening (Appendix~\\ref{{app:physics}}).
 
 A side finding from the same curves: when sampling slows from every
 $0.5\\,\\mathrm{{s}}$ to every $10\\,\\mathrm{{s}}$ at sixty seconds, both
@@ -312,7 +313,7 @@ def main() -> int:
             "caption": (
                 "Median humidity change after a heat pulse on Sensors~11 and~12 "
                 "(settled training weeks). The dashed curve is the drop predicted "
-                "if the air's water content stays fixed while temperature rises. "
+                "if vapor partial pressure stays roughly fixed while temperature rises. "
                 "Humidity lags at first and catches the prediction after about two minutes."
             ),
             "plot": lambda p: plot_pulse_humidity(payload, p),

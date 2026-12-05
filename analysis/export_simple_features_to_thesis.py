@@ -211,11 +211,11 @@ def write_decision_table_tex(path: Path, *, data_commit: str, integrity_commit: 
     Peak height & Excellent & --- & Stable & Report \\\\
     Time to peak & Good & Mostly new & Stable & Report \\\\
     Humidity agreement & Fair & Independent & Stable & Report \\\\
-    Humidity speed & Fair & Independent & Mostly stable & Optional \\\\
-    Total warmth & Excellent & Same as peak & Stable & Skip \\\\
-    Cool-down drop / rate & Good / fair & Mostly same as peak & Stable & Skip \\\\
+    Humidity speed & Fair (Sensor~12); drifts on 11 & Independent & Mixed by sensor & Optional / offline \\\\
+    Total warmth & Excellent & Same as peak & Stable & Offline retain \\\\
+    Cool-down drop / rate & Good / fair & Correlated on quiet weeks & Stable & Offline retain \\\\
     Humidity dip (raw) & Poor & Independent & Breaks & Skip \\\\
-    Shape mismatch & Noisy (by design) & Mostly new & Stable & Offline \\\\
+    Shape mismatch & Small median, wide fraction & Mostly new & Stable & Offline retain \\\\
     \\bottomrule
   \\end{{tabular}}
 \\end{{table}}
@@ -234,22 +234,30 @@ def write_section(path: Path, summary: dict) -> None:
 
 \\section{{Which numbers should firmware report?}}
 
-The earlier sections showed a clear, steady early warm-up and a useful humidity
-self-check. A field board cannot ship every offline score. On Sensors~11
-and~12 we compared nine simple numbers after each pulse---peak height, time to
-peak, cool-down drop and rate, total warmth, shape mismatch, raw humidity dip,
-humidity agreement (about two to four minutes), and humidity response speed
-(earlier window)---asking which are steadiest on the settled training weeks
-(16~October--14~November), which merely repeat the peak height, and which still
-hold into the drier holdout weeks.
+The earlier sections showed a clear, steady early warm-up, a useful humidity
+self-check, and---when one pulse feature drifted---excellent heater-off
+agreement between the two boards. A field board still cannot ship every
+offline score. On Sensors~11 and~12 we compared nine simple numbers after each
+pulse---peak height, time to peak, cool-down drop and rate, total warmth,
+shape mismatch, raw humidity dip, humidity agreement (about two to four
+minutes), and humidity response speed (earlier window)---asking which are
+steadiest on the settled training weeks (16~October--14~November), which
+merely repeat the peak height, and which still hold into the drier holdout
+weeks.
 
-Table~\\ref{{tab:features-decision}} is the decision. Report peak temperature
-rise, time to peak, and humidity agreement; treat humidity response speed as
-optional; keep warmth, cool-down, raw humidity dip, and shape mismatch off the
-first on-device list. Reporting a number is not the same as using it in the
-primary alarm---that distinction is made with synthetic faults after the
-room-climate control. The bar charts below show the steadiness and
-independence numbers behind the table.
+Table~\\ref{{tab:features-decision}} is a \\emph{{first-cut report}} list, not a
+claim that discarded fields lack diagnostic value. Report peak temperature
+rise, time to peak, and humidity agreement on the device. Treat humidity
+response speed as optional: Sensor~12 looks steadier while Sensor~11 drifts,
+so a campaign-wide ``mostly stable'' label would mislead. Keep warmth,
+cool-down, and shape mismatch in the offline analysis even when they correlate
+with peak height on quiet weeks---correlation in normal operation does not
+prove they are useless under physical faults, and fractional spread is a poor
+score for a near-zero mismatch metric. Skip only the raw humidity dip for the
+first on-device list (it breaks in dry weeks). Reporting a number is not the
+same as using it in the primary alarm---that distinction is made with
+feature-level synthetic faults after the room-climate control. The bar charts
+below show the steadiness and independence numbers behind the table.
 
 \\input{{figures/tab-features-decision}}
 \\input{{figures/fig-features-steadiness}}

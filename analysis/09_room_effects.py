@@ -131,13 +131,18 @@ def corr_block(df: pd.DataFrame, split: str) -> dict[str, Any]:
                     g.loc[g["node_id"] == node, y_key],
                 )
                 by_node[node] = round(r, 3) if np.isfinite(r) else None
-            mean_r = float(np.nanmean([v for v in by_node.values() if v is not None]))
-            rs.append(abs(mean_r))
+            vals = [v for v in by_node.values() if v is not None]
+            mean_r = float(np.nanmean(vals)) if vals else float("nan")
+            # Mean of |r| per node (not |mean r|): opposite signs must not cancel.
+            mean_abs_r = (
+                float(np.nanmean([abs(v) for v in vals])) if vals else float("nan")
+            )
+            rs.append(mean_abs_r)
             row["by_covariate"][x_key] = {
                 "label": x_lab,
                 "spearman_by_node": by_node,
                 "spearman_mean": round(mean_r, 3),
-                "abs_spearman_mean": round(abs(mean_r), 3),
+                "abs_spearman_mean": round(mean_abs_r, 3),
             }
         row["max_abs_spearman_mean"] = round(float(np.nanmax(rs)), 3)
         out[y_key] = row
@@ -350,7 +355,8 @@ def write_markdown(path: Path, payload: dict[str, Any]) -> None:
     for _k, row in s["correlations_train"]["peak_dT_F"]["by_covariate"].items():
         lines.append(
             f"| {row['label']} | {row['spearman_by_node']['Byrne417_11']:.3f} | "
-            f"{row['spearman_by_node']['Byrne417_12']:.3f} | {row['spearman_mean']:.3f} |"
+            f"{row['spearman_by_node']['Byrne417_12']:.3f} | "
+            f"{row['abs_spearman_mean']:.3f} |"
         )
 
     lines += [

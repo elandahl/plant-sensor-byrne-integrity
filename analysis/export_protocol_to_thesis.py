@@ -252,19 +252,31 @@ def write_section(path: Path, assess: dict) -> None:
 \\section{{Did the protocol work?}}
 
 For Sensors~11 and~12, yes. Over {up['science_days']} science days the boards
-almost never missed a cycle (more than 99.9\\% complete), and every calendar
-day is present in the archive. After a heat pulse, Sensor~11 typically warms by about
+almost never missed a cycle: {assess['n_complete']} of
+{assess['n_science_cycles']} science cycles meet the completeness cuts
+(fraction ${up['complete_fraction']:.4f}$), with
+{up.get('n_incomplete', assess['n_science_cycles'] - assess['n_complete'])}
+incomplete cycles in the cleaned index. The daily count chart separately
+shows the shared 24~October outage and the 4~December archive cutoff.
+Every calendar day is present in the archive.
+After a heat pulse, Sensor~11 typically warms by about
 ${n11['peak_mean_F']:.2f}\\pm{n11['peak_std_F']:.2f}\\,^\\circ\\mathrm{{F}}$
 (median ${n11['peak_median_F']:.2f}$), and Sensor~12 by about
 ${n12['peak_mean_F']:.2f}\\pm{n12['peak_std_F']:.2f}\\,^\\circ\\mathrm{{F}}$
 (median ${n12['peak_median_F']:.2f}$). Those peaks arrive within about
 seven or eight seconds.
 
-The room is still hostile: over a full thirty minutes the air often moves by
-about $0.17$--$0.19\\,^\\circ\\mathrm{{F}}$, and a typical day swings several
-degrees. The early heat-pulse peak is several times larger than that
-thirty-minute room drift on both sensors, which is why integrity checks stay
-in the early window.
+The short-time noise on the heater-off baseline is small: median sample
+standard deviation about
+${n11['baseline_std_median_F']:.3f}\\,^\\circ\\mathrm{{F}}$
+(Sensor~11) and
+${n12['baseline_std_median_F']:.3f}\\,^\\circ\\mathrm{{F}}$
+(Sensor~12), so the early peak is roughly seventy times that baseline
+scatter. Byrne~417 is a realistic, uncontrolled indoor room: over a full
+thirty minutes the air often moves by about $0.17$--$0.19\\,^\\circ\\mathrm{{F}}$,
+and a typical day swings several degrees. The early heat-pulse peak is
+several times larger than that thirty-minute room drift on both sensors,
+which is why integrity checks stay in the early window.
 
 \\input{{figures/fig-protocol-peak-distribution}}
 \\input{{figures/fig-protocol-peak-over-drift}}

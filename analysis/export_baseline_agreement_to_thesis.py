@@ -147,8 +147,9 @@ def write_table(path: Path, payload: dict) -> None:
   \\caption{{Heater-off baseline agreement between Sensors~11 and~12
     (just before each heat pulse; settled weeks; $n={t['n']}$ matched
     pairs). ``Gap'' is Sensor~11 minus Sensor~12. Near-unit correlations
-    mean the boards tracked the same Byrne air even while Sensor~11's
-    pulse humidity speed drifted.}}
+    mean the boards tracked the same Byrne air on these slow snapshots even
+    while Sensor~11's pulse humidity speed drifted. Offset-plus-slope RMSE
+    improvements are real; they do not by themselves prove dynamic fidelity.}}
   \\label{{tab:same-room}}
   \\begin{{tabular}}{{lrr}}
     \\hline
@@ -205,14 +206,24 @@ def write_figure_tex(
 
 
 def write_section(path: Path, payload: dict) -> None:
+    """Write section; prefer not to clobber hand-polished thesis prose.
+
+    If sections/05-same-room.tex already contains the dynamic-fidelity
+    reframing marker, only refresh numbers are left to the table/figures.
+    """
     t = payload["temperature"]
     r = payload["humidity"]
     bs = payload["by_split"]
+    off_t = t["offset_only"]["rmse"]
+    lin_t = t["slope_and_offset"]["rmse"]
+    off_r = r["offset_only"]["rmse"]
+    lin_r = r["slope_and_offset"]["rmse"]
     body = f"""% =============================================================================
 % SECTION PROVENANCE
 % =============================================================================
 % Section: same-room baseline agreement + strong vs careful integrity claim.
 % Export: plant-sensor-byrne-integrity/{SCRIPT_REL}
+% Hand-polished marker: dynamic-fidelity reframing
 % =============================================================================
 
 \\section{{Did the boards read the same room?}}
@@ -220,7 +231,7 @@ def write_section(path: Path, payload: dict) -> None:
 The humidity section left an awkward fact on the table. Sensor~11's humidity
 reading got slower to follow its own heat pulse through November, while
 Sensor~12 stayed steadier (Figure~\\ref{{fig:humidity-speed}}). That is a real
-change in local physics on one board. Before deciding what it means for
+change in local response on one board. Before deciding what it means for
 measurement integrity, we need a separate question: when the heaters were
 \\emph{{off}}, did the two boards still see the same Byrne air?
 
@@ -234,75 +245,92 @@ gap is only a few tenths of a degree and drifts slowly
 (about ${bs['train']['temp_mean_diff_11_minus_12']:+.2f}\\,^\\circ\\mathrm{{F}}$
 early, ${bs['holdout']['temp_mean_diff_11_minus_12']:+.2f}\\,^\\circ\\mathrm{{F}}$
 later). Humidity sits near a fixed offset: Sensor~11 reads about
-${r['mean_diff_x_minus_y']:.1f}\\,\\%$RH higher than Sensor~12. A calibration
-slope adds little once that offset is allowed for.
+${r['mean_diff_x_minus_y']:.1f}\\,\\%$RH higher than Sensor~12. Allowing a
+calibration slope as well as an offset reduces temperature RMSE from
+${off_t:.3f}$ to ${lin_t:.3f}\\,^\\circ\\mathrm{{F}}$
+and humidity RMSE from ${off_r:.3f}$ to ${lin_r:.3f}$ percentage points;
+the offset still does most of the humidity work, but the slope is not
+negligible for temperature.
 
 In plain terms: week after week, the two boards rose and fell together with
-the shared room. That is what you want from two monitors of the same air. It
-is also the right backdrop for reading Sensor~11's pulse-speed drift without
-overclaiming.
+the shared room on these heater-off snapshots. That is what you want from two
+monitors of the same air. It is also the right backdrop for reading
+Sensor~11's pulse-speed drift without overclaiming---or underclaiming.
 
 \\subsection*{{Two different questions}}
 
 It helps to keep the questions apart out loud. They sound similar, and
-confusing them is how the integrity claim gets overstated.
+confusing them is how the integrity claim gets overstated or undersold.
 
-\\textbf{{Room readings.}} ``What is the temperature and humidity in Byrne~417
-right now?'' On that question the two boards agree for the whole campaign. If
-integrity meant only ``do neighboring sensors match?'', nothing here looks
-wrong.
+\\textbf{{Slow room readings.}} ``What is the temperature and humidity in
+Byrne~417 right now, on the half-hour cadence of these baselines?'' On that
+question the two boards agree for the whole campaign. If integrity meant only
+``do neighboring sensors match at thirty-minute intervals?'', nothing here
+looks wrong.
 
 \\textbf{{Local pulse physics.}} ``When \\emph{{this}} board's heater fires, how
 does its own chip respond?'' On that question Sensor~11's early humidity
 response slowed for weeks. That change was not staged, not labeled, and not
-something the campaign set out to catch. It is still a real local change.
+something the campaign set out to catch. It is still a real local change in
+dynamic response to the heat pulse.
 
-Those facts can sit together without contradiction. A board can respond oddly
-to its own heater and still measure the shared room correctly. The excellent
-baseline correlation is then what you expect---not a lucky accident that
-rescues a broken room sensor. What \\emph{{would}} be hard to believe is the
-opposite story: that Sensor~11's ordinary room sensing had failed, yet it still
-tracked Sensor~12 at $r\\approx 0.999$ for weeks.
+Those facts can sit together without contradiction. A board can respond
+differently to its own heater and still match its neighbor on slow baselines.
+What the excellent correlation does \\emph{{not}} prove is that Sensor~11's
+humidity channel still tracks \\emph{{fast}} ambient humidity changes. Matched
+pre-pulse points every half hour cannot see a response-time problem that
+matters on a seconds-to-minutes scale. In that sense, the heater check may
+have revealed a dynamic change that ordinary monitoring is blind to---which
+would support the measurement-integrity idea rather than refute it. Whether
+heater-driven humidity dynamics predict ambient-transient fidelity remains an
+open experiment (Appendix~\\ref{{app:physics}}).
 
-\\subsection*{{Strong claim versus careful claim}}
+\\subsection*{{Strong claim, careful claim, and what remains open}}
 
 This contrast matters for the project's central idea, so it should be stated
-carefully. A reader meeting the project for the first time can easily slide from
-``the pulse changed'' to ``the sensor is lying.'' Those are not the same
-sentence.
+carefully. A reader can easily slide from ``the pulse changed'' to ``the sensor
+is lying about the room.'' Those are not the same sentence---and neither is
+``the sensor's dynamic response is fine.''
 
 A \\emph{{strong}} claim would say: if the heat-pulse response changes, the
-environmental reading is wrong. Sensor~11's humidity-speed drift rejects that
-strong claim. A local pulse feature moved while the monitor stream still
-agreed with its neighbor. Pulse change is not, by itself, proof that the
-reading is false.
+environmental reading is wrong. The Sensor~11 contrast rejects that strong
+claim \\emph{{as stated for slow, peer-agreed baselines}}. Pulse change is not,
+by itself, proof that the half-hour room number is false.
 
-A \\emph{{careful}} claim says something narrower: the heat pulse probes the
-local condition of the board---heater contact, packaging, nearby air---not
-whether the room number matches a laboratory standard. On that reading,
-Sensor~11 is a warning rather than a refutation. Some pulse features can wander
-without spoiling the room reading. That is why humidity \\emph{{speed}} belongs
-as an optional diagnostic, not as the primary alarm, and why the main
-integrity numbers stay with early temperature peak and timing---the part more
-tied to heater coupling---rather than every humidity quirk.
+A \\emph{{careful}} claim says something narrower and more useful: the heat pulse
+probes the local condition of the board---heater contact, packaging, nearby
+air, and dynamic response of the chip---not whether the room number matches a
+laboratory standard. On that reading, Sensor~11 is a lead, not a refutation.
+Some pulse features can wander without spoiling slow peer agreement. That is
+why humidity \\emph{{speed}} belongs as an optional diagnostic, not as the
+primary alarm, and why the main integrity numbers stay with early temperature
+peak and timing---the part more tied to heater coupling---rather than every
+humidity quirk. It is also why one should not conclude that the humidity
+element is healthy just because baselines still match.
 
-Two open readings remain honest: (1)~this particular physics may simply not
-matter much for these room measurements; or (2)~it may be an early local change
-that has not yet shown up in the monitor stream. The campaign cannot decide
-between those from these data alone. What it can say is that room-stream
-agreement stayed excellent, the pulse-speed feature moved on one board, and
-equating those two observations would overclaim.
+Two open readings remain honest: (1)~this particular heater-driven humidity
+physics may not matter much for the intended room measurements; or (2)~it may
+be an early dynamic change that has not yet shown up---and might never show
+up---in thirty-minute peer comparisons. The campaign cannot decide between
+those from these data alone. What it can say is that room-stream agreement on
+heater-off baselines stayed excellent, the pulse-speed feature moved on one
+board, and equating those two observations would overclaim in either
+direction.
 
 The practical moral is the same one Sensor~10 already suggested from the other
-direction. Extra copies of the same room reading mostly reconfirm shared air.
-Extra physics---a known stimulus, and predicted links between temperature and
-humidity---can show local change even when peers still agree. But local change
-is not automatically a false reading. The heater check is a local-condition
-check; it is not a lie detector for the monitor stream.
+direction (Figures~\\ref{{fig:sensor10-daily-peak}}
+and~\\ref{{fig:sensor10-daily-baseline}}). Extra copies of the same slow room
+reading mostly reconfirm shared air. Extra physics---a known stimulus, and
+predicted links between temperature and humidity---can show local change even
+when peers still agree. Local change is not automatically a false reading; nor
+is peer agreement automatically a clean bill of dynamic health. The heater
+check is a local-condition and dynamic-response check; it is not a lie
+detector for the monitor stream, and it is not yet a calibrated proof of
+ambient accuracy.
 
-The next sections ask which simple numbers a field board should report, whether
-ordinary room climate rewrites the integrity peak, and how large a lasting
-local change a persistence alarm can catch.
+The next sections ask which simple numbers a field board should report,
+whether ordinary room climate rewrites the integrity peak, and how large a
+lasting local change a persistence alarm can catch in feature-level tests.
 
 
 \\input{{figures/tab-same-room}}

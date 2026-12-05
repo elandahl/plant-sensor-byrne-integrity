@@ -1,0 +1,86 @@
+{
+  "generated_utc": "2026-12-05T17:01:39Z",
+  "baseline_agreement_settled": {
+    "Byrne417_10_vs_Byrne417_11_T": {
+      "n": 2383,
+      "corr": 0.99919
+    },
+    "Byrne417_10_vs_Byrne417_11_RH": {
+      "n": 2383,
+      "corr": 0.99959
+    },
+    "Byrne417_10_vs_Byrne417_12_T": {
+      "n": 2383,
+      "corr": 0.99838
+    },
+    "Byrne417_10_vs_Byrne417_12_RH": {
+      "n": 2383,
+      "corr": 0.9992
+    }
+  },
+  "protocol_peaks": {
+    "Byrne417_10": {
+      "label": "Sensor 10",
+      "n_complete": 2479,
+      "n_train": 1435,
+      "n_holdout": 948,
+      "peak_mean_F": 0.0933,
+      "peak_std_F": 0.1008,
+      "peak_median_F": 0.0759,
+      "peak_p10_F": 0.0543,
+      "peak_p90_F": 0.1015,
+      "peak_iqr_F": 0.0231,
+      "peak_cv": 1.3273,
+      "t_peak_median_s": 15.0,
+      "t_peak_iqr_s": 7.0,
+      "baseline_std_median_F": 0.01984,
+      "drift_30min_abs_median_F": 0.1874,
+      "peak_over_drift": 0.405,
+      "daily_baseline_range_median_F": 6.13,
+      "peak_dRH_median": -0.0736,
+      "usable_for_integrity": false
+    },
+    "Byrne417_11": {
+      "label": "Sensor 11",
+      "n_complete": 2479,
+      "n_train": 1435,
+      "n_holdout": 948,
+      "peak_mean_F": 1.1843,
+      "peak_std_F": 0.1739,
+      "peak_median_F": 1.2159,
+      "peak_p10_F": 1.0783,
+      "peak_p90_F": 1.3101,
+      "peak_iqr_F": 0.1014,
+      "peak_cv": 0.143,
+      "t_peak_median_s": 7.0,
+      "t_peak_iqr_s": 1.0,
+      "baseline_std_median_F": 0.01649,
+      "drift_30min_abs_median_F": 0.1647,
+      "peak_over_drift": 7.385,
+      "daily_baseline_range_median_F": 5.506,
+      "peak_dRH_median": -0.2962,
+      "usable_for_integrity": true
+    },
+    "Byrne417_12": {
+      "label": "Sensor 12",
+      "n_complete": 2480,
+      "n_train": 1436,
+      "n_holdout": 948,
+      "peak_mean_F": 1.0814,
+      "peak_std_F": 0.1275,
+      "peak_median_F": 1.1052,
+      "peak_p10_F": 0.9791,
+      "peak_p90_F": 1.1856,
+      "peak_iqr_F": 0.0936,
+      "peak_cv": 0.1153,
+      "t_peak_median_s": 8.0,
+      "t_peak_iqr_s": 1.5,
+      "baseline_std_median_F": 0.01635,
+      "drift_30min_abs_median_F": 0.1824,
+      "peak_over_drift": 6.059,
+      "daily_baseline_range_median_F": 5.886,
+      "peak_dRH_median": -0.2673,
+      "usable_for_integrity": true
+    }
+  }
+}

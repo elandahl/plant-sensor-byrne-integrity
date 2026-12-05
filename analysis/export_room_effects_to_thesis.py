@@ -222,7 +222,7 @@ def write_decision_table(
     Peak vs room temperature & Weak & $|r|\\approx{peak['by_covariate']['baseline_mean_F']['abs_spearman_mean']:.2f}$ & No correction \\\\
     Peak vs room humidity & Weak & $|r|\\approx{peak['by_covariate']['baseline_RH']['abs_spearman_mean']:.2f}$ & No correction \\\\
     Peak vs time of day & Weak & $|r|\\approx{peak['by_covariate']['hour_local']['abs_spearman_mean']:.2f}$ & No correction \\\\
-    Peak vs 30-min room change & Weakest link & $|r|\\approx{peak['by_covariate']['abs_drift_F']['abs_spearman_mean']:.2f}$ & Optional host flag \\\\
+    Peak vs 30-min room change & Largest, still weak & $|r|\\approx{peak['by_covariate']['abs_drift_F']['abs_spearman_mean']:.2f}$ & Optional host flag \\\\
     Room model on peak & Tiny & $R^2\\approx{100*(corr['mean_r2'] or 0):.1f}\\%$; band $\\approx{100*(corr['mean_iqr_ratio'] or 1):.0f}\\%$ of raw & Skip on device \\\\
     Winter humidity drop & Peak holds & RH $\\approx{season['mean_rh_holdout_over_train']:.2f}\\times$; peak $\\approx{season['mean_peak_holdout_over_train']:.2f}\\times$ & Season-robust \\\\
     \\bottomrule
@@ -249,9 +249,10 @@ def write_section(path: Path, summary: dict) -> None:
 The integrity claim is that a short heater pulse probes the sensor's
 \\emph{{local}} coupling---heater contact, enclosure, orientation, nearby
 airflow---not the shared weather of the room. That claim needs a control.
-Byrne~417 is hostile on purpose: over this campaign the room temperature at
-the boards still swings several degrees on a typical day, the air dried out
-through the heating season, and HVAC sometimes moves the baseline quickly.
+Byrne~417 is a realistic, uncontrolled indoor room: over this campaign the
+temperature at the boards still swings several degrees on a typical day, the
+air dried out through the heating season, and HVAC sometimes moves the
+baseline quickly.
 If those ordinary swings also rewrote the early warm-up, the ``integrity''
 number would partly be a climate number, and we would have to correct for the
 room before judging a pulse normal or odd.

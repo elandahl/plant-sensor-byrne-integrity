@@ -256,11 +256,15 @@ After mid-October the day-by-day mismatch stays low and flat: there is no
 slow climb that would look like aging, and no multi-day plateau that would
 look like a lasting change in how the sensors sit. Small bumps on a few days
 come from a handful of odd pulses, not from every pulse looking different.
-Under the percentile bands used later for alarming, roughly two pulses in a
-hundred look briefly odd on quiet weeks; they tend to land when the room air
-is moving faster and almost never last three cycles in a row. That pattern is
-why later alarm rules insist on persistence rather than a single odd pulse.
-The next section asks what humidity adds as a second look at the same chip.
+Those bumps matter for the alarm design later: under the peak and
+time-to-peak percentile bands used for temperature alarming, about eight
+pulses in a hundred look briefly odd on quiet training weeks (each single
+band is about five percent by construction; the OR rate is a little higher).
+Brief odd pulses almost never last three cycles in a row, which is why later
+rules insist on persistence rather than a single odd pulse---and why the
+odd-pulse rate must not be confused with the much smaller persistence-alarm
+rate. The next section asks what humidity adds as a second look at the same
+chip.
 
 \\input{{figures/fig-shape-templates}}
 \\input{{figures/fig-shape-daily-rms}}
