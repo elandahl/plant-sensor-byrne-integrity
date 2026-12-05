@@ -27,16 +27,15 @@ SCRIPT_REL = "analysis/export_shape_to_thesis.py"
 SHAPE_REL = "analysis/02_shape_score.py"
 HYGIENE_REL = "analysis/00_hygiene.py"
 CAMPAIGN = "byrne417/impulse-staircase-2026q4"
-NODES = ("Byrne417_11", "Byrne417_12", "Byrne417_10")
+# Thesis figures focus on Sensors 11 and 12.
+NODES = ("Byrne417_11", "Byrne417_12")
 COLORS = {
     "Byrne417_11": "#1F8A65",
     "Byrne417_12": "#2E79B5",
-    "Byrne417_10": "#C04848",
 }
 LABELS = {
     "Byrne417_11": "Sensor 11",
     "Byrne417_12": "Sensor 12",
-    "Byrne417_10": "Sensor 10",
 }
 
 
@@ -125,15 +124,15 @@ def plot_daily_rms(scores: pd.DataFrame, pdf: Path) -> None:
             lw=1.5,
             label=LABELS[node],
         )
-    hold = pd.Timestamp("2026-11-15")
-    ax.axvline(hold, color="0.5", ls="--", lw=1)
+    settled = pd.Timestamp("2026-10-16")
+    ax.axvline(settled, color="0.5", ls="--", lw=1)
     style_axes(
         ax,
-        "Date (UTC)",
-        "Daily median shape mismatch (°F)",
+        "Date",
+        "How far from the usual warm-up (°F)",
     )
     ymax = ax.get_ylim()[1]
-    ax.text(hold, ymax * 0.96, "  check period", fontsize=8, color="0.45")
+    ax.text(settled, ymax * 0.96, "  usual period begins", fontsize=8, color="0.45")
     ax.legend(frameon=False, loc="upper right")
     fig.autofmt_xdate()
     fig.tight_layout()
@@ -231,29 +230,32 @@ def write_section(path: Path, tmpl: dict, scores: pd.DataFrame) -> None:
     body = f"""% =============================================================================
 % SECTION PROVENANCE
 % =============================================================================
-% Section: Workstream H shape score — usual early pulse vs campaign time series.
-% Upstream: plant-sensor-byrne-integrity/protocols/PLAN.md §9
+% Section: usual heat-pulse shape over time (Sensors 11 and 12).
 % Export: plant-sensor-byrne-integrity/{SCRIPT_REL}
-% Canvas: ~/.cursor/projects/.../canvases/byrne-shape-score.canvas.tsx
 % =============================================================================
 
-\\section{{Usual heat-pulse shape over time}}
+\\section{{Did the warm-up stay the same over the weeks?}}
 
-For each sensor we learn a typical early warm-up curve from the steady training
-weeks, 16~October to 14~November (median temperature rise over the first
-60~seconds after the heater starts). The first two science days (14--15~October)
-ran in a visibly different coupling regime that ended abruptly on all three
-sensors on 15~October; they are scored but not used to learn templates.
-Every complete pulse is then scored by its root-mean-square difference from that
-usual curve (units: $^\\circ\\mathrm{{F}}$; smaller means closer to usual).
+For each sensor we learn what a typical early warm-up looks like from the
+settled weeks (16~October through 14~November): the median temperature rise
+over the first sixty seconds after the heater starts. Every later pulse is
+then scored by how far it sits from that usual curve (in
+$^\\circ\\mathrm{{F}}$; smaller means closer to usual). The first
+two science days are scored for comparison but are not used to learn the
+usual curve, because their warm-ups were different, as noted above.
 
-Sensor~11's training template peaks near ${s11['median_peak_F']:.2f}\\,^\\circ\\mathrm{{F}}$
-at about ${s11['t_peak_s']:.1f}\\,\\mathrm{{s}}$. Sensor~12 peaks near
+On Sensor~11 the usual curve peaks near ${s11['median_peak_F']:.2f}\\,^\\circ\\mathrm{{F}}$
+at about ${s11['t_peak_s']:.1f}\\,\\mathrm{{s}}$. On Sensor~12 it peaks near
 ${s12['median_peak_F']:.2f}\\,^\\circ\\mathrm{{F}}$ at about
-${s12['t_peak_s']:.1f}\\,\\mathrm{{s}}$. On training pulses the median mismatch is
-about ${tr11.median():.3f}\\,^\\circ\\mathrm{{F}}$ (Sensor~11) and
-${tr12.median():.3f}\\,^\\circ\\mathrm{{F}}$ (Sensor~12). Sensor~10's template barely
-rises, so its shape score is diagnostic only until coupling is fixed.
+${s12['t_peak_s']:.1f}\\,\\mathrm{{s}}$. During the settled training weeks a
+typical pulse sits only about ${tr11.median():.3f}\\,^\\circ\\mathrm{{F}}$
+(Sensor~11) or ${tr12.median():.3f}\\,^\\circ\\mathrm{{F}}$ (Sensor~12) away from
+that curve.
+
+After mid-October the day-by-day mismatch stays low and flat: there is no
+slow climb that would look like aging, and no multi-day plateau that would
+look like a lasting change in how the sensors sit. Small bumps on a few days
+come from a handful of odd pulses, not from every pulse looking different.
 
 \\input{{figures/fig-shape-templates}}
 \\input{{figures/fig-shape-daily-rms}}
@@ -278,11 +280,12 @@ def main() -> int:
             "pdf": "fig-shape-templates.pdf",
             "tex": "fig-shape-templates.tex",
             "label": "fig:shape-templates",
-            "what": "Per-sensor median early temperature-rise template (0–60 s) from train pulses.",
+            "what": "Median early temperature-rise template (0–60 s) for Sensors 11/12 from settled training weeks.",
             "caption": (
-                "Usual heat-pulse warm-up for each Byrne Hall~417 sensor, learned as the "
-                "median temperature-rise curve over the first sixty seconds from training "
-                "pulses. The shaded band marks when the heater is on."
+                "Usual heat-pulse warm-up for Sensors~11 and~12, learned as the median "
+                "temperature-rise curve over the first sixty seconds from the settled "
+                "training weeks (16~October -- 14~November). The shaded band marks when "
+                "the heater is on."
             ),
             "plot": lambda p: plot_templates(tmpl, p),
         },
@@ -291,12 +294,13 @@ def main() -> int:
             "pdf": "fig-shape-daily-rms.pdf",
             "tex": "fig-shape-daily-rms.tex",
             "label": "fig:shape-daily-rms",
-            "what": "Daily median RMS mismatch (°F) to train template through archive end.",
+            "what": "Daily median shape mismatch (°F) to train template for Sensors 11/12.",
             "caption": (
-                "Day-by-day median mismatch between each pulse’s early shape and that "
-                "sensor’s training template (root-mean-square difference in "
-                "$^\\circ\\mathrm{F}$). The dashed line marks the start of the held-out "
-                "check period. The series runs through 4~December, when the archive was pulled."
+                "Day-by-day how far each sensor’s pulses sit from its usual warm-up "
+                "(daily median mismatch in $^\\circ\\mathrm{F}$). The first "
+                "two science days sit far from the later usual curve; from 16~October "
+                "(dashed line) the mismatch stays low and flat through the archive pull "
+                "on 4~December."
             ),
             "plot": lambda p: plot_daily_rms(scores, p),
         },

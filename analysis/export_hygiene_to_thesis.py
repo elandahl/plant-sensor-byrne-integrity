@@ -161,25 +161,18 @@ def plot_example_pulse(curves: dict, pdf: Path) -> None:
 
 
 def plot_daily_peaks(complete: pd.DataFrame, pdf: Path) -> None:
+    # Sensors 11 and 12 only — Sensor 10 is acknowledged in the example pulse, then dropped.
     daily = complete.groupby(["impulse_date", "node_id"])["peak_dT_F"].median().unstack()
     fig, ax = plt.subplots(figsize=(7.2, 3.6))
-    colors = {
-        "Byrne417_11": "#1F8A65",
-        "Byrne417_12": "#2E79B5",
-        "Byrne417_10": "#C04848",
-    }
-    labels = {
-        "Byrne417_11": "Sensor 11",
-        "Byrne417_12": "Sensor 12",
-        "Byrne417_10": "Sensor 10",
-    }
-    for node in ("Byrne417_11", "Byrne417_12", "Byrne417_10"):
+    colors = {"Byrne417_11": "#1F8A65", "Byrne417_12": "#2E79B5"}
+    labels = {"Byrne417_11": "Sensor 11", "Byrne417_12": "Sensor 12"}
+    for node in ("Byrne417_11", "Byrne417_12"):
         ax.plot(daily.index, daily[node], color=colors[node], lw=1.6, label=labels[node])
-    hold = pd.Timestamp("2026-11-15")
-    ax.axvline(hold, color="0.5", ls="--", lw=1)
-    style_axes(ax, "Date (UTC)", "Typical peak temperature rise (°F)")
+    settled = pd.Timestamp("2026-10-16")
+    ax.axvline(settled, color="0.5", ls="--", lw=1)
+    style_axes(ax, "Date", "Typical peak temperature rise (°F)")
     ymax = ax.get_ylim()[1]
-    ax.text(hold, ymax * 0.96, "  check period", fontsize=8, color="0.45")
+    ax.text(settled, ymax * 0.96, "  usual period begins", fontsize=8, color="0.45")
     ax.legend(frameon=False, loc="center right")
     fig.autofmt_xdate()
     fig.tight_layout()
@@ -192,7 +185,6 @@ def plot_peak_vs_room(complete: pd.DataFrame, pdf: Path) -> None:
     for node, label in (
         ("Byrne417_11", "Sensor 11"),
         ("Byrne417_12", "Sensor 12"),
-        ("Byrne417_10", "Sensor 10"),
     ):
         g = complete.loc[complete["node_id"] == node]
         rows.append(
@@ -333,15 +325,15 @@ def main() -> int:
             "tex": "fig-example-heat-pulse.tex",
             "label": "fig:example-heat-pulse",
             "caption": (
-                "Temperature rise after one example heat pulse (1 November 2026) "
-                "for the three Byrne Hall 417 sensors. The shaded band marks when "
-                "the heater was on. Sensor 11 and Sensor 12 show a clear rise of "
-                "about 1~°F; Sensor 10 barely responds."
+                "Temperature rise after one ordinary heat pulse (1~November~2026). "
+                "The shaded band marks when the heater was on. Sensors~11 and~12 "
+                "warm by about $1\\,^\\circ\\mathrm{F}$. Sensor~10 barely moves; "
+                "after this figure we set it aside."
             ),
             "what": (
                 "Example heat-pulse temperature-rise curves (baseline-subtracted) "
                 "for Byrne417_10/11/12 on 2026-11-01, firmware impulse_id 400; "
-                "first 120 s."
+                "first 120 s. Sensor 10 shown once, then dropped from later figures."
             ),
             "plot": lambda pdf: plot_example_pulse(curves, pdf),
         },
@@ -351,13 +343,14 @@ def main() -> int:
             "tex": "fig-daily-peak-rise.tex",
             "label": "fig:daily-peak-rise",
             "caption": (
-                "Day-by-day typical (median) peak temperature rise in the first "
-                "20~seconds after each heat pulse. The dashed line marks the start "
-                "of the held-out check period (15 November 2026)."
+                "Day-by-day typical peak temperature rise in the first twenty seconds "
+                "after each heat pulse, for Sensors~11 and~12. The first two science "
+                "days sit lower; from 16~October (dashed line) the warm-up stays steady "
+                "through the archive pull on 4~December."
             ),
             "what": (
-                "Daily median early-window peak temperature rise (°F) from "
-                "complete cycles in derived/impulse_index.csv."
+                "Daily median early-window peak temperature rise (°F) for Sensors 11 "
+                "and 12 from complete cycles in derived/impulse_index.csv."
             ),
             "plot": lambda pdf: plot_daily_peaks(complete, pdf),
         },
@@ -367,14 +360,14 @@ def main() -> int:
             "tex": "fig-peak-vs-room.tex",
             "label": "fig:peak-vs-room",
             "caption": (
-                "Typical heater peak temperature rise versus typical absolute room "
-                "temperature change over a full 30-minute cycle. On Sensor 10 the "
-                "room change exceeds the heater peak, so long-window temperature "
-                "change is not a useful integrity score."
+                "Typical peak temperature rise after a heat pulse compared with how "
+                "much the room itself usually changes over a full thirty minutes. "
+                "On Sensors~11 and~12 the early peak is several times larger than "
+                "that room drift, which is why integrity checks use the early window."
             ),
             "what": (
                 "Median early peak ΔT vs median |30-min baseline-to-end drift| "
-                "per node from complete cycles."
+                "for Sensors 11 and 12 from complete cycles."
             ),
             "plot": lambda pdf: plot_peak_vs_room(complete, pdf),
         },

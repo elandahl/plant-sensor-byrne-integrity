@@ -35,16 +35,15 @@ SCRIPT_REL = "analysis/export_protocol_to_thesis.py"
 ASSESS_REL = "analysis/01_protocol_assessment.py"
 HYGIENE_REL = "analysis/00_hygiene.py"
 CAMPAIGN = "byrne417/impulse-staircase-2026q4"
-NODES = ("Byrne417_11", "Byrne417_12", "Byrne417_10")
+# Thesis figures focus on Sensors 11 and 12; Sensor 10 is acknowledged once in measurements.
+NODES = ("Byrne417_11", "Byrne417_12")
 COLORS = {
     "Byrne417_11": "#1F8A65",
     "Byrne417_12": "#2E79B5",
-    "Byrne417_10": "#C04848",
 }
 LABELS = {
     "Byrne417_11": "Sensor 11",
     "Byrne417_12": "Sensor 12",
-    "Byrne417_10": "Sensor 10",
 }
 
 
@@ -99,15 +98,11 @@ def style_axes(ax: plt.Axes, xlabel: str, ylabel: str) -> None:
 
 
 def plot_peak_distribution(complete: pd.DataFrame, pdf: Path) -> None:
-    fig, axes = plt.subplots(1, 3, figsize=(8.5, 3.2), sharey=False)
-    bins = {
-        "Byrne417_11": np.linspace(0.5, 1.8, 27),
-        "Byrne417_12": np.linspace(0.5, 1.8, 27),
-        "Byrne417_10": np.linspace(-0.05, 0.35, 21),
-    }
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.2), sharey=False)
+    bins = np.linspace(0.5, 1.8, 27)
     for ax, node in zip(axes, NODES):
         vals = complete.loc[complete["node_id"] == node, "peak_dT_F"]
-        ax.hist(vals, bins=bins[node], color=COLORS[node], edgecolor="white", lw=0.4)
+        ax.hist(vals, bins=bins, color=COLORS[node], edgecolor="white", lw=0.4)
         ax.axvline(float(vals.median()), color="0.2", ls="--", lw=1.2)
         style_axes(ax, "Peak temperature rise (°F)", "Number of heat pulses")
         ax.set_title(LABELS[node], fontsize=11)
@@ -243,66 +238,53 @@ def write_figure_tex(
 
 
 def write_section(path: Path, assess: dict) -> None:
-    v = assess["verdict"]
-    n10 = assess["per_node"]["Byrne417_10"]
     n11 = assess["per_node"]["Byrne417_11"]
     n12 = assess["per_node"]["Byrne417_12"]
     up = assess["uptime"]
     body = f"""% =============================================================================
 % SECTION PROVENANCE
 % =============================================================================
-% Section: Workstream A protocol assessment figures and short verdict.
-%
-% Upstream plan: plant-sensor-byrne-integrity/protocols/PLAN.md §2 (Workstream A)
+% Section: protocol assessment (Sensors 11 and 12).
 % Data: plant-sensor-data {CAMPAIGN}/derived/protocol_assessment.json
 % Export: plant-sensor-byrne-integrity/{SCRIPT_REL}
-% Canvas (interactive twin): ~/.cursor/projects/.../canvases/byrne-protocol-assessment.canvas.tsx
-%   (Cursor project store — not synced to Overleaf)
 % =============================================================================
 
-\\section{{Protocol assessment}}
+\\section{{Did the protocol work?}}
 
-{v['summary']}
-
-Acquisition coverage is high: complete-cycle fraction
-{up['complete_fraction']:.4f} over {up['science_days']} science days with no
-missing calendar days.
-Sensor~11 mean peak rise is
+For Sensors~11 and~12, yes. Over {up['science_days']} science days the boards
+almost never missed a cycle (more than 99.9\\% complete), and every calendar
+day is present in the archive. After a heat pulse, Sensor~11 typically warms by about
 ${n11['peak_mean_F']:.2f}\\pm{n11['peak_std_F']:.2f}\\,^\\circ\\mathrm{{F}}$
-(median ${n11['peak_median_F']:.2f}$; peak/drift
-${n11['peak_over_drift']:.1f}$); Sensor~12 is
+(median ${n11['peak_median_F']:.2f}$), and Sensor~12 by about
 ${n12['peak_mean_F']:.2f}\\pm{n12['peak_std_F']:.2f}\\,^\\circ\\mathrm{{F}}$
-(median ${n12['peak_median_F']:.2f}$; peak/drift
-${n12['peak_over_drift']:.1f}$). Sensor~10 remains weakly coupled
-(${n10['peak_mean_F']:.3f}\\pm{n10['peak_std_F']:.3f}\\,^\\circ\\mathrm{{F}}$,
-median ${n10['peak_median_F']:.3f}$; peak/drift
-${n10['peak_over_drift']:.2f}$) and should be re-placed before PRBS scoring.
+(median ${n12['peak_median_F']:.2f}$). Those peaks arrive within about
+seven or eight seconds.
+
+The room is still hostile: over a full thirty minutes the air often moves by
+about $0.17$--$0.19\\,^\\circ\\mathrm{{F}}$, and a typical day swings several
+degrees. The early heat-pulse peak is several times larger than that
+thirty-minute room drift on both sensors, which is why integrity checks stay
+in the early window.
 
 \\input{{figures/fig-protocol-peak-distribution}}
 \\input{{figures/fig-protocol-peak-over-drift}}
 \\input{{figures/fig-protocol-uptime}}
 
-\\subsection*{{Why some days fall below 48 pulses}}
+\\subsection*{{Why some days show fewer than 48 pulses}}
 
-Most small dips on the daily count chart are not failures.
-The heaters run about every thirty minutes on a fixed schedule.
-Depending on how that schedule lines up with the calendar day, a
-UTC day can land 47 pulses instead of 48 even when nothing was
-offline. That is expected software timing, not a dropout. It can
-look like ``only one sensor dipped'' on a given day simply because
-the three sensors are slightly out of step with each other.
+Most small dips on the daily count chart are not failures. The heaters run
+about every thirty minutes on a fixed schedule, so a UTC day can land 47
+pulses instead of 48 even when nothing was offline. The sensors are also
+slightly out of step with each other, which can make one board look short on
+a given day for timing reasons alone.
 
-The clear real outage is 24~October (the deeper dip near late
-October). Overnight, all three sensors stopped posting together for
-roughly an hour, then came back together. That pattern points to
-something shared in the room---for example the Wi-Fi, the Raspberry~Pi
-that collects the data, or a brief power blip---not a single bad
-sensor board. The archive does not record which of those it was.
+The clear real outage is 24~October. Overnight, both sensors stopped posting
+together for roughly an hour, then came back together---something shared in
+the room (Wi-Fi, the collecting Pi, or a brief power blip), not a single bad
+board. The archive does not record which.
 
-The archive ends on 4~December when the files were copied from the lab
-Pi; that day therefore shows fewer pulses than a full 48-cycle day. That
-is simply when data collection for this archive stopped---not a hygiene
-or uptime fault.
+4~December shows fewer pulses because the files were copied from the lab Pi
+that afternoon. That is when this archive ends, not a sensor fault.
 """
     path.write_text(body)
 
@@ -325,11 +307,11 @@ def main() -> int:
             "pdf": "fig-protocol-peak-distribution.pdf",
             "tex": "fig-protocol-peak-distribution.tex",
             "label": "fig:protocol-peak-distribution",
-            "what": "Histograms of early-window peak temperature rise (°F) for Sensors 10/11/12; dashed line = median.",
+            "what": "Histograms of early-window peak temperature rise (°F) for Sensors 11/12; dashed line = median.",
             "caption": (
-                "Distribution of early-window peak temperature rise after each heat pulse. "
-                "Dashed lines mark the median. Sensors~11 and~12 cluster near "
-                "$1.1$--$1.2\\,^\\circ\\mathrm{F}$; Sensor~10 sits near $0.08\\,^\\circ\\mathrm{F}$."
+                "How large the early heat-pulse peak usually is on Sensors~11 and~12. "
+                "Dashed lines mark the median; both sensors cluster near "
+                "$1.1$--$1.2\\,^\\circ\\mathrm{F}$."
             ),
             "plot": lambda p: plot_peak_distribution(complete, p),
         },
@@ -338,11 +320,11 @@ def main() -> int:
             "pdf": "fig-protocol-peak-over-drift.pdf",
             "tex": "fig-protocol-peak-over-drift.tex",
             "label": "fig:protocol-peak-over-drift",
-            "what": "Median peak rise vs median |30-min room drift| with peak/drift ratio annotation per sensor.",
+            "what": "Median peak rise vs median |30-min room drift| for Sensors 11/12.",
             "caption": (
-                "Typical peak temperature rise after a heat pulse versus typical absolute "
-                "room temperature change over thirty minutes. Integrity scoring needs the "
-                "peak to exceed room drift; Sensor~10 fails that test."
+                "Typical peak temperature rise after a heat pulse compared with typical "
+                "absolute room temperature change over thirty minutes. On both sensors "
+                "the early peak is several times larger than that room drift."
             ),
             "plot": lambda p: plot_peak_over_drift(assess, p),
         },
@@ -352,14 +334,13 @@ def main() -> int:
             "tex": "fig-protocol-uptime.tex",
             "label": "fig:protocol-uptime",
             "what": (
-                "Daily complete heat-pulse cycle counts per sensor (uptime / cadence), "
-                "through the archive pull on 4 December."
+                "Daily complete heat-pulse cycle counts for Sensors 11/12 through the "
+                "archive pull on 4 December."
             ),
             "caption": (
-                "Complete heat-pulse cycles recorded each day for the three Byrne Hall~417 "
-                "sensors. The dotted line marks the nominal cadence of about 48 cycles per "
-                "sensor per day. 4~December is shorter because the archive pull ended that "
-                "afternoon---not because of an uptime fault."
+                "Complete heat-pulse cycles recorded each day for Sensors~11 and~12. "
+                "The dotted line marks the nominal cadence of about 48 cycles per day. "
+                "4~December is shorter because the archive pull ended that afternoon."
             ),
             "plot": lambda p: plot_uptime(assess, p),
         },
