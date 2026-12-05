@@ -6,6 +6,7 @@ Analysis and **MS thesis** materials for the Byrne Hall 417 **heater / thermal i
 |---------|------|
 | [`elandahl/plant-sensor-server`](https://github.com/elandahl/plant-sensor-server) | Ops: Pico firmware, Flask host, OTA, lab firmware variants |
 | [`elandahl/plant-sensor-data`](https://github.com/elandahl/plant-sensor-data) | Immutable raw CSV archive + checksums |
+| [`elandahl/plant-sensor-byrne-thesis`](https://github.com/elandahl/plant-sensor-byrne-thesis) | Thin Overleaf TeX + figures (sync this, not the monorepo) |
 
 **Rollback:** full pre-split tree (including CSVs inside the ops repo) is tagged `pre-byrne-campaign-split` on `plant-sensor-server`.
 
@@ -14,8 +15,8 @@ Analysis and **MS thesis** materials for the Byrne Hall 417 **heater / thermal i
 ```text
 protocols/     PLAN.md, DATASET.md (campaign science plan)
 analysis/      Scripts / notebooks (hygiene → metrics → model → PRBS sims)
-thesis/        Chapter outline and drafts (Misha MS)
-figures/       Thesis-ready and early characterization figures
+thesis/        Chapter outline (prose drafts may move to byrne-thesis)
+figures/       Early characterization; publication PDFs export to byrne-thesis
 data/          Pointers only — clone plant-sensor-data for raw CSVs
 ```
 
@@ -24,8 +25,12 @@ data/          Pointers only — clone plant-sensor-data for raw CSVs
 ```bash
 # siblings as siblings under Projects/
 git clone git@github.com:elandahl/plant-sensor-data.git ../plant-sensor-data
+git clone git@github.com:elandahl/plant-sensor-byrne-thesis.git ../plant-sensor-byrne-thesis
 export DATA_ROOT=../plant-sensor-data/byrne417/impulse-staircase-2026q4/raw
+export THESIS_ROOT=../plant-sensor-byrne-thesis
 cd ../plant-sensor-data/byrne417/impulse-staircase-2026q4/raw && shasum -a 256 -c ../CHECKSUMS.sha256
+python3 analysis/00_hygiene.py
+python3 analysis/export_hygiene_to_thesis.py   # PDFs + provenance .tex → thesis repo
 ```
 
 Primary human docs: [`protocols/PLAN.md`](protocols/PLAN.md), [`protocols/DATASET.md`](protocols/DATASET.md).
