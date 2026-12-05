@@ -17,6 +17,7 @@ Derived outputs land in sibling
 | `02_shape_score.py` | `shape_templates.json`, `shape_scores.csv`, `shape_score.md` |
 | `02b_prereg_detector.py` | `prereg_detector.json`, `prereg_detector.md` (rules frozen in `protocols/PREREGISTRATION.md`) |
 | `07_humidity_channel.py` | `humidity_features.csv`, `humidity_channel.json`, `humidity_channel.md` |
+| `export_humidity_to_thesis.py` | humidity PDFs + `.tex` + `sections/04-humidity.tex` → thesis |
 | `export_hygiene_to_thesis.py` | PDF + provenance `.tex` → sibling `plant-sensor-byrne-thesis` |
 | `export_protocol_to_thesis.py` | protocol PDFs + `.tex` + `sections/02-protocol-assessment.tex` |
 | `export_shape_to_thesis.py` | shape PDFs + `.tex` + `sections/03-shape-score.tex` |
@@ -39,6 +40,7 @@ python3 analysis/export_shape_to_thesis.py
 | `export_hygiene_to_thesis.py` | Hygiene PDFs → `plant-sensor-byrne-thesis` |
 | `export_protocol_to_thesis.py` | Protocol PDFs → `plant-sensor-byrne-thesis` |
 | `export_shape_to_thesis.py` | Shape PDFs → `plant-sensor-byrne-thesis` |
+| `export_humidity_to_thesis.py` | Humidity PDFs → `plant-sensor-byrne-thesis` |
 | `03_metric_bakeoff.py` | B — extractors + blind scoring hooks |
 | `04_thermal_fit.py` | C — lumped thermal model |
 | `05_prbs_simulate.py` | D — PRBS on recorded drift |
