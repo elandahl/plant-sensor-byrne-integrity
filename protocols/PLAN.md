@@ -181,7 +181,12 @@ No on-device room correction for the first firmware cut. See
 - Sweep severity; plot detection probability vs FAR for each method  
 - Use to set thresholds before blind reveal  
 
-**Script stub:** `analysis/08_synthetic_faults.py`
+**Script:** `analysis/08_synthetic_faults.py` (writes only under
+`derived/CORRUPTED_synthetic_faults/`; never modifies `plant-sensor-data`).
+
+**Status (2026-12-05):** Peak + time-to-peak with ≥3-pulse persistence catches
+~20% smaller warm-ups at ~92% with ~0.05 alarms/sensor/day on quiet train weeks.
+Keep humidity agreement as a separate check. Lab staging target ≈ 20% peak cut.
 
 ---
 

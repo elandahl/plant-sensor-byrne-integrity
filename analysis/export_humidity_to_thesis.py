@@ -281,7 +281,8 @@ on a $\\sim 1.2\\,^\\circ\\mathrm{{F}}$ pulse, but it is worth accounting for in
 future protocols.
 
 The next section asks which of these temperature and humidity numbers belong
-in the first on-device report.
+in the first on-device report---before we test the room as a control and size
+a persistence alarm with synthetic faults.
 
 \\input{{figures/fig-humidity-pulse}}
 \\input{{figures/fig-humidity-agreement}}

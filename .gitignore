@@ -7,3 +7,6 @@ venv/
 *.parquet
 .ipynb_checkpoints/
 data/local/
+
+# Synthetic-fault trial dumps (summaries/README may still be tracked)
+derived/CORRUPTED_synthetic_faults/*.csv

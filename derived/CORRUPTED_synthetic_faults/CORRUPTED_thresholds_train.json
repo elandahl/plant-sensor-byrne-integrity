@@ -1,0 +1,29 @@
+{
+  "WARNING": "Thresholds fit on real train features; used only to score CORRUPTED trials.",
+  "thresholds": {
+    "Byrne417_11": {
+      "peak_dT_F_low": 1.051804,
+      "t_peak_s_high": 9.149999999999977,
+      "humidity_agreement_low": 0.17421668677446608,
+      "humidity_agreement_high": 2.3869427322225727,
+      "humidity_speed_low": 0.20100901059815562,
+      "shape_mismatch_F_high": 0.19045220000000004
+    },
+    "Byrne417_12": {
+      "peak_dT_F_low": 0.9393124999999962,
+      "t_peak_s_high": 11.0,
+      "humidity_agreement_low": 0.1989319502406735,
+      "humidity_agreement_high": 2.3619251553583136,
+      "humidity_speed_low": 0.3795369845685226,
+      "shape_mismatch_F_high": 0.17427750000000003
+    }
+  },
+  "rules": {
+    "peak_dT_F": "odd if < train 5th percentile",
+    "t_peak_s": "odd if > train 95th percentile",
+    "humidity_agreement": "odd if outside train 1st\u201399th",
+    "humidity_speed": "odd if < train 1st percentile",
+    "shape_mismatch_F": "odd if > train 99th percentile",
+    "persistence": ">= 3 consecutive odd pulses"
+  }
+}

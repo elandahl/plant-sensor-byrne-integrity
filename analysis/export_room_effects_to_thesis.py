@@ -284,6 +284,11 @@ correction. Optional host-side review can still note unusually fast room
 change when an odd shape score needs context, but everyday climate is not
 what sets the integrity signature.
 
+The next section asks a different question: if something \\emph{{local}} did
+change the pulse by a known amount for several cycles, how large would that
+change need to be before a persistence alarm notices---without treating
+Sensor~10 or the mid-October step as scored detection.
+
 \\input{{figures/tab-room-effects}}
 \\input{{figures/fig-room-correlations}}
 \\input{{figures/fig-room-peak-vs-humidity}}

@@ -256,8 +256,9 @@ After mid-October the day-by-day mismatch stays low and flat: there is no
 slow climb that would look like aging, and no multi-day plateau that would
 look like a lasting change in how the sensors sit. Small bumps on a few days
 come from a handful of odd pulses, not from every pulse looking different.
-The next sections ask what humidity adds, and which simple pulse numbers a
-field board should actually report.
+The next sections ask what humidity adds, which simple numbers a field board
+should report, whether ordinary room climate rewrites the peak, and how large
+a lasting local change a persistence alarm can catch.
 
 \\input{{figures/fig-shape-templates}}
 \\input{{figures/fig-shape-daily-rms}}

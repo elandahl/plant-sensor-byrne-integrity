@@ -246,8 +246,10 @@ hold into the drier holdout weeks.
 Table~\\ref{{tab:features-decision}} is the decision. Report peak temperature
 rise, time to peak, and humidity agreement; treat humidity response speed as
 optional; keep warmth, cool-down, raw humidity dip, and shape mismatch off the
-first on-device list. The bar charts below show the steadiness and
-independence numbers behind that table.
+first on-device list. Reporting a number is not the same as using it in the
+primary alarm---that distinction is made with synthetic faults after the
+room-climate control. The bar charts below show the steadiness and
+independence numbers behind the table.
 
 \\input{{figures/tab-features-decision}}
 \\input{{figures/fig-features-steadiness}}
