@@ -18,8 +18,10 @@ Derived outputs land in sibling
 | `02b_prereg_detector.py` | `prereg_detector.json`, `prereg_detector.md` (rules frozen in `protocols/PREREGISTRATION.md`) |
 | `07_humidity_channel.py` | `humidity_features.csv`, `humidity_channel.json`, `humidity_channel.md` |
 | `03_simple_features.py` | `simple_features.csv`, `simple_features.json`, `simple_features.md` |
+| `09_room_effects.py` | `room_effects.csv`, `room_effects.json`, `room_effects.md` |
 | `export_humidity_to_thesis.py` | humidity PDFs + `.tex` + `sections/04-humidity.tex` → thesis |
 | `export_simple_features_to_thesis.py` | feature PDFs + `.tex` + `sections/05-simple-features.tex` → thesis |
+| `export_room_effects_to_thesis.py` | room PDFs + `.tex` + `sections/06-room-effects.tex` → thesis |
 | `export_hygiene_to_thesis.py` | PDF + provenance `.tex` → sibling `plant-sensor-byrne-thesis` |
 | `export_protocol_to_thesis.py` | protocol PDFs + `.tex` + `sections/02-protocol-assessment.tex` |
 | `export_shape_to_thesis.py` | shape PDFs + `.tex` + `sections/03-shape-score.tex` |
@@ -46,6 +48,8 @@ python3 analysis/export_shape_to_thesis.py
 | `03_simple_features.py` | B — which simple numbers firmware should report |
 | `03_metric_bakeoff.py` | B — extractors + blind scoring hooks (stub) |
 | `export_simple_features_to_thesis.py` | Simple-feature PDFs → `plant-sensor-byrne-thesis` |
+| `09_room_effects.py` | Room covariates vs pulse; seasonal humidity stress test |
+| `export_room_effects_to_thesis.py` | Room-effects PDFs → `plant-sensor-byrne-thesis` |
 | `04_thermal_fit.py` | C — lumped thermal model |
 | `05_prbs_simulate.py` | D — PRBS on recorded drift |
 | `06_protocol_thinning.py` | E — subsample / shorten windows |

@@ -40,6 +40,8 @@ Working title ideas:
 - Blind event outcome (after reveal)  
 - Shape/aging time series  
 - Simple-feature bakeoff → firmware report fields (peak, time-to-peak, humidity agreement)  
+- Room covariates vs pulse (T, RH, time of day, 30-min change); seasonal humidity stress test  
+
 
 ## 7. Results — physical model
 

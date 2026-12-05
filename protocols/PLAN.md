@@ -160,6 +160,19 @@ Example: on a clear pulse, RH fell ~54.15% → ~53.5% with the heat pulse. Coupl
 
 ---
 
+## 7b. Room covariates vs pulse *(supporting)*
+
+**Goal:** Check whether early peak / shape depend on room temperature, humidity,
+time of day, or fast room change; if so, correct before thresholding.
+
+**Status (2026-12-05):** On Sensors~11/12 the early peak is nearly room-independent
+(strongest training $|r|\approx0.10$; room-model $R^2\approx1.8\%$; IQR band not
+meaningfully narrowed). Holdout RH $\approx0.60\times$ train while peak $\approx1.00\times$.
+No on-device room correction for the first firmware cut. See
+`analysis/09_room_effects.py` and thesis §06.
+
+---
+
 ## 8. Workstream G — Synthetic fault injection *(extra)*
 
 **Goal:** Detection-rate curves that do **not** rest on a single real event.

@@ -332,13 +332,17 @@ def main() -> int:
     text = text.replace("\\input{sections/06-simple-features}", include)
     text = text.replace(
         "\\input{sections/05-what-we-learned}",
+        "\\input{sections/07-what-we-learned}",
+    )
+    text = text.replace(
         "\\input{sections/06-what-we-learned}",
+        "\\input{sections/07-what-we-learned}",
     )
     if include not in text:
-        if "\\input{sections/06-what-we-learned}" in text:
+        if "\\input{sections/07-what-we-learned}" in text:
             text = text.replace(
-                "\\input{sections/06-what-we-learned}",
-                include + "\n\n\\input{sections/06-what-we-learned}",
+                "\\input{sections/07-what-we-learned}",
+                include + "\n\n\\input{sections/07-what-we-learned}",
             )
         else:
             text = text.replace("\\end{document}", include + "\n\n\\end{document}")

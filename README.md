@@ -34,11 +34,13 @@ python3 analysis/01_protocol_assessment.py
 python3 analysis/02_shape_score.py
 python3 analysis/07_humidity_channel.py
 python3 analysis/03_simple_features.py
+python3 analysis/09_room_effects.py
 python3 analysis/export_hygiene_to_thesis.py           # hygiene PDFs → thesis
 python3 analysis/export_protocol_to_thesis.py          # protocol PDFs → thesis
 python3 analysis/export_shape_to_thesis.py             # shape PDFs → thesis
 python3 analysis/export_humidity_to_thesis.py          # humidity PDFs → thesis
 python3 analysis/export_simple_features_to_thesis.py   # firmware-number decision → thesis
+python3 analysis/export_room_effects_to_thesis.py      # room-effects decision → thesis
 ```
 
 Primary human docs: [`protocols/PLAN.md`](protocols/PLAN.md), [`protocols/DATASET.md`](protocols/DATASET.md).
