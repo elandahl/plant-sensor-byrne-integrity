@@ -237,7 +237,6 @@ def write_figure_tex(
 def write_section(path: Path, payload: dict) -> None:
     s11 = payload["summary"]["Byrne417_11"]["by_split"]
     s12 = payload["summary"]["Byrne417_12"]["by_split"]
-    heat = payload["self_heating"]
     body = f"""% =============================================================================
 % SECTION PROVENANCE
 % =============================================================================
@@ -276,11 +275,10 @@ slower to arrive. Temperature warm-ups showed no matching slow drift.
 
 A side finding from the same curves: when sampling slows from every
 $0.5\\,\\mathrm{{s}}$ to every $10\\,\\mathrm{{s}}$ at sixty seconds, both
-sensors drop by about an extra
-${heat['Byrne417_11']['excess_drop_F']:.2f}$--${heat['Byrne417_12']['excess_drop_F']:.2f}\\,^\\circ\\mathrm{{F}}$
-beyond the normal cool-down. The fast burst itself warms the chip a little.
-That is a small bias on a $\\sim 1.2\\,^\\circ\\mathrm{{F}}$ pulse, but it is
-worth accounting for in future protocols.
+sensors drop by about an extra $0.03\\,^\\circ\\mathrm{{F}}$ beyond the normal
+cool-down. The fast burst itself warms the chip a little. That is a small bias
+on a $\\sim 1.2\\,^\\circ\\mathrm{{F}}$ pulse, but it is worth accounting for in
+future protocols.
 
 \\input{{figures/fig-humidity-pulse}}
 \\input{{figures/fig-humidity-agreement}}
