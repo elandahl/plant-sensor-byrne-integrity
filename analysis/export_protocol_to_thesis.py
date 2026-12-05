@@ -266,12 +266,16 @@ def write_section(path: Path, assess: dict) -> None:
 
 Acquisition coverage is high: complete-cycle fraction
 {up['complete_fraction']:.4f} over {up['science_days']} science days with no
-missing calendar days. Sensor~11 median peak rise is
-${n11['peak_median_F']:.2f}\\,^\\circ\\mathrm{{F}}$ (peak/drift
+missing calendar days.
+Sensor~11 mean peak rise is
+${n11['peak_mean_F']:.2f}\\pm{n11['peak_std_F']:.2f}\\,^\\circ\\mathrm{{F}}$
+(median ${n11['peak_median_F']:.2f}$; peak/drift
 ${n11['peak_over_drift']:.1f}$); Sensor~12 is
-${n12['peak_median_F']:.2f}\\,^\\circ\\mathrm{{F}}$ (peak/drift
+${n12['peak_mean_F']:.2f}\\pm{n12['peak_std_F']:.2f}\\,^\\circ\\mathrm{{F}}$
+(median ${n12['peak_median_F']:.2f}$; peak/drift
 ${n12['peak_over_drift']:.1f}$). Sensor~10 remains weakly coupled
-(${n10['peak_median_F']:.3f}\\,^\\circ\\mathrm{{F}}$, peak/drift
+(${n10['peak_mean_F']:.3f}\\pm{n10['peak_std_F']:.3f}\\,^\\circ\\mathrm{{F}}$,
+median ${n10['peak_median_F']:.3f}$; peak/drift
 ${n10['peak_over_drift']:.2f}$) and should be re-placed before PRBS scoring.
 
 \\input{{figures/fig-protocol-peak-distribution}}

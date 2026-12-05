@@ -75,8 +75,10 @@ def per_node_metrics(complete: pd.DataFrame) -> dict[str, Any]:
         peak = g["peak_dT_F"]
         drift = g["drift_30min_F"].abs()
         med_peak = float(peak.median())
+        mean_peak = float(peak.mean())
+        std_peak = float(peak.std(ddof=1))
         med_drift = float(drift.median())
-        cv = float(peak.std(ddof=1) / med_peak) if med_peak else float("nan")
+        cv = float(std_peak / med_peak) if med_peak else float("nan")
         snr = med_peak / med_drift if med_drift else float("nan")
         daily_range = (
             g.groupby(g["impulse_date"].dt.date)["baseline_mean_F"]
@@ -88,6 +90,8 @@ def per_node_metrics(complete: pd.DataFrame) -> dict[str, Any]:
             "n_complete": int(len(g)),
             "n_train": int((g["split"] == "train").sum()),
             "n_holdout": int((g["split"] == "holdout").sum()),
+            "peak_mean_F": round(mean_peak, 4),
+            "peak_std_F": round(std_peak, 4),
             "peak_median_F": round(med_peak, 4),
             "peak_p10_F": round(float(peak.quantile(0.1)), 4),
             "peak_p90_F": round(float(peak.quantile(0.9)), 4),
@@ -349,17 +353,20 @@ def write_markdown(path: Path, payload: dict[str, Any]) -> None:
     lines.append("## Per-node coupling")
     lines.append("")
     lines.append(
-        "| Sensor | n | median peak rise (°F) | median t_peak (s) | "
-        "peak CV | median |30-min room drift| (°F) | peak / drift | usable? |"
+        "| Sensor | n | mean peak rise (°F) | std (°F) | median peak rise (°F) | "
+        "median t_peak (s) | peak CV | median |30-min room drift| (°F) | "
+        "peak / drift | usable? |"
     )
     lines.append(
-        "|--------|---|----------------------|-------------------|"
-        "---------|--------------------------------|--------------|---------|"
+        "|--------|---|--------------------|----------|----------------------|"
+        "-------------------|---------|--------------------------------|"
+        "--------------|---------|"
     )
     for node in NODES:
         n = nodes[node]
         lines.append(
-            f"| {n['label']} | {n['n_complete']} | {n['peak_median_F']:.3f} | "
+            f"| {n['label']} | {n['n_complete']} | {n['peak_mean_F']:.3f} | "
+            f"{n['peak_std_F']:.3f} | {n['peak_median_F']:.3f} | "
             f"{n['t_peak_median_s']:.1f} | {n['peak_cv']:.3f} | "
             f"{n['drift_30min_abs_median_F']:.3f} | {n['peak_over_drift']:.2f} | "
             f"{'yes' if n['usable_for_integrity'] else 'no'} |"
