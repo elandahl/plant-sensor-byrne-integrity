@@ -20,6 +20,7 @@ Derived outputs land in sibling
 | `03_simple_features.py` | `simple_features.csv`, `simple_features.json`, `simple_features.md` |
 | `09_room_effects.py` | `room_effects.csv`, `room_effects.json`, `room_effects.md` |
 | `08_synthetic_faults.py` | integrity `derived/CORRUPTED_synthetic_faults/*` (never writes data repo) |
+| `06_protocol_thinning.py` | integrity `derived/CORRUPTED_protocol_thinning/*` (never writes data repo) |
 | `export_humidity_to_thesis.py` | humidity PDFs + `.tex` + `sections/04-humidity.tex` → thesis |
 | `export_simple_features_to_thesis.py` | feature PDFs + `.tex` + `sections/05-simple-features.tex` → thesis |
 | `export_room_effects_to_thesis.py` | room PDFs + `.tex` + `sections/06-room-effects.tex` → thesis |
@@ -53,9 +54,10 @@ python3 analysis/export_shape_to_thesis.py
 | `export_room_effects_to_thesis.py` | Room-effects PDFs → `plant-sensor-byrne-thesis` |
 | `04_thermal_fit.py` | C — lumped thermal model |
 | `05_prbs_simulate.py` | D — PRBS on recorded drift |
-| `06_protocol_thinning.py` | E — subsample / shorten windows |
+| `06_protocol_thinning.py` | E — CORRUPTED subsample / shorten window / pulse interval |
 | `07_humidity_channel.py` | F — humidity drop vs fixed-water prediction; response speed |
 | `08_synthetic_faults.py` | G — CORRUPTED gain/delay/flat/humidity faults; FAR vs detection |
 | `export_synthetic_faults_to_thesis.py` | Synthetic-fault PDFs → `plant-sensor-byrne-thesis` |
+| `export_protocol_thinning_to_thesis.py` | Optional thinning → thesis (not in chapter draft yet) |
 
 Remaining stubs print their intended I/O; implement in thesis order (see `protocols/PLAN.md`).

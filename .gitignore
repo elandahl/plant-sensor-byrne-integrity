@@ -8,5 +8,6 @@ venv/
 .ipynb_checkpoints/
 data/local/
 
-# Synthetic-fault trial dumps (summaries/README may still be tracked)
+# Synthetic-fault / thinning trial dumps (summaries/README may still be tracked)
 derived/CORRUPTED_synthetic_faults/*.csv
+derived/CORRUPTED_protocol_thinning/*.csv

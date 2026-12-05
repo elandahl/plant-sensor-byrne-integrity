@@ -134,15 +134,23 @@ Rerun: fix `_10` if possible; separate integrity posts from room log; log aligne
 
 ## 6. Workstream E — Protocol thinning *(extra)*
 
-**Goal:** Use dense sampling to **simulate cheaper field schedules** (drop samples / shorten windows) and measure detection loss.
+**Goal:** Use dense sampling to **simulate cheaper field schedules** (drop samples / shorten windows / fewer pulses) and measure detection loss on the frozen peak+t_peak alarm.
 
-- Subsample early 0.5 s grid → 1 s, 2 s, …  
-- Truncate analysis at 30 s, 60 s, 120 s, …  
-- Re-run bake-off metrics; publish “minimum samples for detection”
+- Subsample early 0.5 s grid → 1 s, 2 s  
+- Truncate analysis at 20 s, 30 s, 60 s  
+- Keep every 2nd / 4th pulse (≈1–2 h) vs every ≈30 min  
+- Re-score the same CORRUPTED 20% peak-cut overlays; publish “minimum samples for detection”
 
 **Why:** Directly informs field firmware cost (RAM, WiFi, power).
 
-**Script stub:** `analysis/06_protocol_thinning.py`
+**Script:** `analysis/06_protocol_thinning.py` (writes only under
+`derived/CORRUPTED_protocol_thinning/`; never modifies `plant-sensor-data`).
+
+**Status (2026-12-05):** At 30-min cadence, 2 s sampling + 30 s window still
+catches a 20% peak cut ≥90% with low FAR (16 early samples/pulse). Stopping at
+20 s is fine at 0.5 s; 1–2 s needs closer to 30 s. Lengthening pulse interval
+mainly buys fewer samples/day and slower persistence (≈6 h at 2 h cadence), not
+better detection on kept pulses.
 
 ---
 
@@ -224,7 +232,7 @@ Keep humidity agreement as a separate check. Lab staging target ≈ 20% peak cut
 - [ ] Protocol verdict (incl. `_10` coupling)  
 - [ ] ≥1 metric with documented FAR that detects the blind event **or** a clear negative with explanation  
 - [ ] Synthetic-fault detection curves for the chosen metric  
-- [ ] Thinning study → recommended field sample budget  
+- [x] Thinning study → recommended field sample budget  
 - [ ] Humidity channel evaluated (keep or drop)  
 - [ ] Shape/aging score defined and plotted over the campaign  
 - [ ] Thermal model fit with residuals understood for thesis  

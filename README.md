@@ -36,6 +36,7 @@ python3 analysis/07_humidity_channel.py
 python3 analysis/03_simple_features.py
 python3 analysis/09_room_effects.py
 python3 analysis/08_synthetic_faults.py                # CORRUPTED overlays only
+python3 analysis/06_protocol_thinning.py               # CORRUPTED field-budget study
 python3 analysis/export_hygiene_to_thesis.py           # hygiene PDFs → thesis
 python3 analysis/export_protocol_to_thesis.py          # protocol PDFs → thesis
 python3 analysis/export_shape_to_thesis.py             # shape PDFs → thesis
