@@ -15,6 +15,7 @@ Derived outputs land in sibling
 | `00_hygiene.py` | `impulse_index.csv`, `calendar_splits.json`, `QC.md` |
 | `01_protocol_assessment.py` | `protocol_assessment.md`, `protocol_assessment.json` |
 | `02_shape_score.py` | `shape_templates.json`, `shape_scores.csv`, `shape_score.md` |
+| `02b_prereg_detector.py` | `prereg_detector.json`, `prereg_detector.md` (rules frozen in `protocols/PREREGISTRATION.md`) |
 | `export_hygiene_to_thesis.py` | PDF + provenance `.tex` → sibling `plant-sensor-byrne-thesis` |
 | `export_protocol_to_thesis.py` | protocol PDFs + `.tex` + `sections/02-protocol-assessment.tex` |
 | `export_shape_to_thesis.py` | shape PDFs + `.tex` + `sections/03-shape-score.tex` |
@@ -33,6 +34,7 @@ python3 analysis/export_shape_to_thesis.py
 | `00_hygiene.py` | Deduplicate, filter firmware, build impulse index |
 | `01_protocol_assessment.py` | A — protocol performance |
 | `02_shape_score.py` | H — usual early shape + RMS mismatch over time |
+| `02b_prereg_detector.py` | Pre-registered persistence detector for the blind disturbance |
 | `export_hygiene_to_thesis.py` | Hygiene PDFs → `plant-sensor-byrne-thesis` |
 | `export_protocol_to_thesis.py` | Protocol PDFs → `plant-sensor-byrne-thesis` |
 | `export_shape_to_thesis.py` | Shape PDFs → `plant-sensor-byrne-thesis` |
