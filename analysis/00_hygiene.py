@@ -18,7 +18,7 @@ import json
 import os
 import sys
 from dataclasses import dataclass
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -32,7 +32,10 @@ BASELINE_N_EXPECTED = 5
 COMMISSIONING_DAYS = (date(2026, 10, 12), date(2026, 10, 13))
 
 # Calendar freeze for FAR / threshold work — fault day NOT consulted.
-TRAIN_END = date(2026, 11, 14)  # inclusive; science starts 2026-10-14
+# Oct 14–15 ran in a different coupling regime (abrupt all-node change ~15:00 UTC
+# Oct 15); kept as "settling" so templates and thresholds learn only the steady state.
+TRAIN_START = date(2026, 10, 16)
+TRAIN_END = date(2026, 11, 14)  # inclusive
 HOLDOUT_START = date(2026, 11, 15)
 
 
@@ -278,6 +281,8 @@ def build_impulse_index(clean: pd.DataFrame) -> pd.DataFrame:
 
         if impulse_date is None:
             split = "unknown"
+        elif impulse_date < TRAIN_START:
+            split = "settling"
         elif impulse_date <= TRAIN_END:
             split = "train"
         elif impulse_date >= HOLDOUT_START:
@@ -320,8 +325,14 @@ def write_calendar_splits(path: Path) -> dict[str, Any]:
         "firmware_science": FIRMWARE_SCIENCE,
         "science_calendar": {"start": "2026-10-14", "end": "2026-12-04"},
         "commissioning_exclude": ["2026-10-12", "2026-10-13"],
-        "train": {
+        "settling": {
             "start": "2026-10-14",
+            "end": (TRAIN_START - timedelta(days=1)).isoformat(),
+            "note": "Different coupling regime before an abrupt all-node change on Oct 15; "
+            "excluded from templates and thresholds (see protocols/PREREGISTRATION.md)",
+        },
+        "train": {
+            "start": TRAIN_START.isoformat(),
             "end": TRAIN_END.isoformat(),
             "note": "Threshold / template fitting; FAR model fitting",
         },
@@ -412,6 +423,10 @@ def write_qc(
     lines.append("")
     lines.append("### Splits (blind-safe)")
     lines.append("")
+    lines.append(
+        f"- Settling (excluded from templates/thresholds): `{splits['settling']['start']}` → "
+        f"`{splits['settling']['end']}` ({(index['split'] == 'settling').sum()} impulses)"
+    )
     lines.append(
         f"- Train: `{splits['train']['start']}` → `{splits['train']['end']}` "
         f"({(index['split'] == 'train').sum()} impulses)"

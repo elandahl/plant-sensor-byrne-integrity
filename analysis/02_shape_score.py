@@ -8,7 +8,8 @@ For each complete heat pulse:
   2. Interpolate temperature rise onto a fixed 0.5 s grid over [0, 60] s.
   3. Compare to that sensor's training-period median curve (RMS °F).
 
-Template is frozen on the blind-safe train calendar (through 14 Nov 2026).
+Template is frozen on the blind-safe train calendar (16 Oct – 14 Nov 2026;
+the 14–15 Oct settling regime is excluded).
 Scores are written for train + holdout; we do not tune on the held-out fault.
 
 Reads:   $DATA_ROOT/*.csv

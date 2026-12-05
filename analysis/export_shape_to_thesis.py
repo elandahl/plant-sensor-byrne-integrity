@@ -239,12 +239,13 @@ def write_section(path: Path, tmpl: dict, scores: pd.DataFrame) -> None:
 
 \\section{{Usual heat-pulse shape over time}}
 
-For each sensor we learn a typical early warm-up curve from the training weeks
-(median temperature rise over the first 60~seconds after the heater starts).
+For each sensor we learn a typical early warm-up curve from the steady training
+weeks, 16~October to 14~November (median temperature rise over the first
+60~seconds after the heater starts). The first two science days (14--15~October)
+ran in a visibly different coupling regime that ended abruptly on all three
+sensors on 15~October; they are scored but not used to learn templates.
 Every complete pulse is then scored by its root-mean-square difference from that
 usual curve (units: $^\\circ\\mathrm{{F}}$; smaller means closer to usual).
-Templates use only the training calendar; the held-out disturbance time is not
-consulted.
 
 Sensor~11's training template peaks near ${s11['median_peak_F']:.2f}\\,^\\circ\\mathrm{{F}}$
 at about ${s11['t_peak_s']:.1f}\\,\\mathrm{{s}}$. Sensor~12 peaks near
