@@ -30,7 +30,9 @@ export DATA_ROOT=../plant-sensor-data/byrne417/impulse-staircase-2026q4/raw
 export THESIS_ROOT=../plant-sensor-byrne-thesis
 cd ../plant-sensor-data/byrne417/impulse-staircase-2026q4/raw && shasum -a 256 -c ../CHECKSUMS.sha256
 python3 analysis/00_hygiene.py
-python3 analysis/export_hygiene_to_thesis.py   # PDFs + provenance .tex → thesis repo
+python3 analysis/01_protocol_assessment.py
+python3 analysis/export_hygiene_to_thesis.py     # hygiene PDFs → thesis repo
+python3 analysis/export_protocol_to_thesis.py    # protocol PDFs → thesis repo
 ```
 
 Primary human docs: [`protocols/PLAN.md`](protocols/PLAN.md), [`protocols/DATASET.md`](protocols/DATASET.md).
