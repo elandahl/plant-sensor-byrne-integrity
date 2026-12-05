@@ -325,26 +325,26 @@ def main() -> int:
         )
         print(f"Wrote {pdf}")
 
-    section_rel = "sections/07-synthetic-faults"
+    section_rel = "sections/08-synthetic-faults"
     write_section(thesis / f"{section_rel}.tex", summary)
 
     main_tex = thesis / "main.tex"
     text = main_tex.read_text()
     text = text.replace(
-        "\\input{sections/07-what-we-learned}",
         "\\input{sections/08-what-we-learned}",
+        "\\input{sections/09-what-we-learned}",
     )
     include = f"\\input{{{section_rel}}}"
     if include not in text:
-        if "\\input{sections/08-what-we-learned}" in text:
+        if "\\input{sections/09-what-we-learned}" in text:
             text = text.replace(
-                "\\input{sections/08-what-we-learned}",
-                include + "\n\n\\input{sections/08-what-we-learned}",
+                "\\input{sections/09-what-we-learned}",
+                include + "\n\n\\input{sections/09-what-we-learned}",
             )
-        elif "\\input{sections/06-room-effects}" in text:
+        elif "\\input{sections/07-room-effects}" in text:
             text = text.replace(
-                "\\input{sections/06-room-effects}",
-                "\\input{sections/06-room-effects}\n\n" + include,
+                "\\input{sections/07-room-effects}",
+                "\\input{sections/07-room-effects}\n\n" + include,
             )
         print(f"Updated {main_tex}")
     main_tex.write_text(text)

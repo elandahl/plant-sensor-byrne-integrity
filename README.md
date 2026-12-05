@@ -41,6 +41,8 @@ python3 analysis/export_hygiene_to_thesis.py           # hygiene PDFs → thesis
 python3 analysis/export_protocol_to_thesis.py          # protocol PDFs → thesis
 python3 analysis/export_shape_to_thesis.py             # shape PDFs → thesis
 python3 analysis/export_humidity_to_thesis.py          # humidity PDFs → thesis
+python3 analysis/11_baseline_agreement.py              # Sensors 11 vs 12 room baselines
+python3 analysis/export_baseline_agreement_to_thesis.py
 python3 analysis/export_simple_features_to_thesis.py   # firmware-number decision → thesis
 python3 analysis/export_room_effects_to_thesis.py      # room-effects decision → thesis
 python3 analysis/export_synthetic_faults_to_thesis.py  # CORRUPTED fault curves → thesis

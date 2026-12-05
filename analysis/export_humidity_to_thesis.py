@@ -270,8 +270,10 @@ example a failing humidity element, condensation, or trapped moist air.
 One gradual change does appear: Sensor~11's humidity reading got slower to
 follow the warming from late October to late November (the early-window ratio
 fell), then partly recovered in early December. Sensor~12 stayed steadier. The
-later agreement ratio stayed near 1.0, so the reading was still accurate, just
-slower to arrive. Temperature warm-ups showed no matching slow drift.
+later agreement ratio stayed near 1.0 on each chip. Temperature warm-ups showed
+no matching slow drift. Whether that slowdown is harmless local physics or an
+early warning is left open on purpose; the next section asks whether the two
+boards still saw the same room air while it was happening.
 
 A side finding from the same curves: when sampling slows from every
 $0.5\\,\\mathrm{{s}}$ to every $10\\,\\mathrm{{s}}$ at sixty seconds, both
@@ -280,9 +282,9 @@ cool-down. The fast burst itself warms the chip a little. That is a small bias
 on a $\\sim 1.2\\,^\\circ\\mathrm{{F}}$ pulse, but it is worth accounting for in
 future protocols.
 
-The next section asks which of these temperature and humidity numbers belong
-in the first on-device report---before we test the room as a control and size
-a persistence alarm with synthetic faults.
+The next section compares the ordinary, heater-off room readings on
+Sensors~11 and~12---and uses that contrast to state carefully what a pulse
+change does and does not prove.
 
 \\input{{figures/fig-humidity-pulse}}
 \\input{{figures/fig-humidity-agreement}}

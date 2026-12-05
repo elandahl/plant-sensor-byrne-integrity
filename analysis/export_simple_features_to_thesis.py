@@ -324,7 +324,7 @@ def main() -> int:
     )
     print(f"Wrote {fig_dir / 'tab-features-decision.tex'}")
 
-    section_rel = "sections/05-simple-features"
+    section_rel = "sections/06-simple-features"
     write_section(thesis / f"{section_rel}.tex", summary)
 
     main_tex = thesis / "main.tex"

@@ -378,7 +378,7 @@ def main() -> int:
     )
     print(f"Wrote {fig_dir / 'tab-room-effects.tex'}")
 
-    section_rel = "sections/06-room-effects"
+    section_rel = "sections/07-room-effects"
     write_section(thesis / f"{section_rel}.tex", summary)
 
     # Keep conclusions last: features → room → conclusions.
@@ -396,10 +396,10 @@ def main() -> int:
                 "\\input{sections/07-what-we-learned}",
                 include + "\n\n\\input{sections/07-what-we-learned}",
             )
-        elif "\\input{sections/05-simple-features}" in text:
+        elif "\\input{sections/06-simple-features}" in text:
             text = text.replace(
-                "\\input{sections/05-simple-features}",
-                "\\input{sections/05-simple-features}\n\n" + include,
+                "\\input{sections/06-simple-features}",
+                "\\input{sections/06-simple-features}\n\n" + include,
             )
         else:
             text = text.replace("\\end{document}", include + "\n\n\\end{document}")
