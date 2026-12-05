@@ -211,6 +211,18 @@ Keep humidity agreement as a separate check. Lab staging target ≈ 20% peak cut
 
 ---
 
+## 9b. Deliberate airflow test *(December 2026)*
+
+**Goal:** First labeled, scored physical fault: steady fan airflow on one of
+Sensors 11/12 (other is the control), ≥10 days unattended, no relocation,
+firmware, or acquisition change. Sensor and times held by the experimenter.
+
+Frozen rules, thresholds, and predictions: [`PREREG_FAN_TEST.md`](PREREG_FAN_TEST.md).
+Detector: `analysis/10_fan_test_detector.py` (run once on the post-4-Dec
+download). Reveal → `protocols/FAN_TEST_REVEAL.md`.
+
+---
+
 ## 10. Suggested order
 
 ```text

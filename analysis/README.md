@@ -16,6 +16,7 @@ Derived outputs land in sibling
 | `01_protocol_assessment.py` | `protocol_assessment.md`, `protocol_assessment.json` |
 | `02_shape_score.py` | `shape_templates.json`, `shape_scores.csv`, `shape_score.md` |
 | `02b_prereg_detector.py` | `prereg_detector.json`, `prereg_detector.md` (rules frozen in `protocols/PREREGISTRATION.md`) |
+| `10_fan_test_detector.py` | `fan_test_detector.json`, `fan_test_detector.md` (rules frozen in `protocols/PREREG_FAN_TEST.md`; run once on the post-4-Dec download) |
 | `07_humidity_channel.py` | `humidity_features.csv`, `humidity_channel.json`, `humidity_channel.md` |
 | `03_simple_features.py` | `simple_features.csv`, `simple_features.json`, `simple_features.md` |
 | `09_room_effects.py` | `room_effects.csv`, `room_effects.json`, `room_effects.md` |
@@ -43,6 +44,7 @@ python3 analysis/export_shape_to_thesis.py
 | `01_protocol_assessment.py` | A — protocol performance |
 | `02_shape_score.py` | H — usual early shape + RMS mismatch over time |
 | `02b_prereg_detector.py` | Pre-registered persistence detector for the blind disturbance |
+| `10_fan_test_detector.py` | Pre-registered detector for the December airflow test (`protocols/PREREG_FAN_TEST.md`) |
 | `export_hygiene_to_thesis.py` | Hygiene PDFs → `plant-sensor-byrne-thesis` |
 | `export_protocol_to_thesis.py` | Protocol PDFs → `plant-sensor-byrne-thesis` |
 | `export_shape_to_thesis.py` | Shape PDFs → `plant-sensor-byrne-thesis` |
