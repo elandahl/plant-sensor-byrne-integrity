@@ -59,59 +59,90 @@ def resolve_paths() -> tuple[Path, Path, Path]:
     return payload, data_repo, thesis
 
 
-def style_axes(ax, xlabel, ylabel):
+SHORT_FEATURE = {
+    "peak_dT_F": "Peak height",
+    "t_peak_s": "Time to peak",
+    "cool_drop_F": "Cool-down drop",
+    "cool_rate_F_per_s": "Cool-down rate",
+    "warmth_F_s": "Total warmth",
+    "shape_mismatch_F": "Shape mismatch",
+    "rh_dip_pct": "Humidity dip",
+    "humidity_agreement": "Humidity agreement",
+    "humidity_speed": "Humidity speed",
+}
+
+
+def style_axes(ax, xlabel, ylabel, *, grid_axis="y"):
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
-    ax.grid(True, axis="y", alpha=0.3)
+    ax.grid(True, axis=grid_axis, alpha=0.3)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
 
 
 def plot_steadiness(summary: dict, pdf: Path) -> None:
-    items = sorted(summary["steadiness"].items(), key=lambda kv: kv[1]["rel_iqr_mean"])
-    labels = [v["label"] for _, v in items]
-    # shorten labels for plot
-    short = []
-    for lab in labels:
-        short.append(lab.replace(" (°F)", "").replace(" (%RH)", "").replace(", ", "\n"))
+    # Steadiest at top: horizontal bars so short names stay readable.
+    items = sorted(
+        summary["steadiness"].items(),
+        key=lambda kv: kv[1]["rel_iqr_mean"],
+    )
+    short = [SHORT_FEATURE[k] for k, _ in items]
     vals11 = [v["rel_iqr_by_node"]["Byrne417_11"] for _, v in items]
     vals12 = [v["rel_iqr_by_node"]["Byrne417_12"] for _, v in items]
-    x = np.arange(len(labels))
-    w = 0.38
-    fig, ax = plt.subplots(figsize=(7.8, 4.0))
-    ax.bar(x - w / 2, vals11, w, color="#1F8A65", label="Sensor 11")
-    ax.bar(x + w / 2, vals12, w, color="#2E79B5", label="Sensor 12")
-    ax.set_xticks(x)
-    ax.set_xticklabels(short, fontsize=7.5)
-    style_axes(ax, "Feature", "Spread on normal days\n(IQR ÷ |median|)")
-    ax.legend(frameon=False)
+    y = np.arange(len(short))
+    h = 0.38
+    fig, ax = plt.subplots(figsize=(6.8, 4.8))
+    ax.barh(y - h / 2, vals11, h, color="#1F8A65", label="Sensor 11")
+    ax.barh(y + h / 2, vals12, h, color="#2E79B5", label="Sensor 12")
+    ax.set_yticks(y)
+    ax.set_yticklabels(short, fontsize=9)
+    ax.invert_yaxis()
+    ax.set_xticks([0.0, 0.2, 0.4, 0.6, 0.8])
+    style_axes(
+        ax,
+        "Spread on normal days (IQR ÷ |median|)",
+        "Feature",
+        grid_axis="x",
+    )
+    ax.legend(frameon=False, loc="upper right")
     fig.tight_layout()
     fig.savefig(pdf, format="pdf", bbox_inches="tight")
     plt.close(fig)
 
 
 def plot_independence(summary: dict, pdf: Path) -> None:
-    items = list(summary["independence_from_peak"].items())
-    labels = [v["label"] for _, v in items]
-    short = [
-        lab.replace(" (°F)", "")
-        .replace(" (%RH)", "")
-        .replace(" (°F·s)", "")
-        .replace(" (°F/s)", "")
-        .replace(", ", "\n")
-        for lab in labels
-    ]
+    # Most independent of peak (lowest |r|) at top.
+    items = sorted(
+        summary["independence_from_peak"].items(),
+        key=lambda kv: kv[1]["abs_spearman_vs_peak_mean"],
+    )
+    short = [SHORT_FEATURE[k] for k, _ in items]
     rvals = [v["abs_spearman_vs_peak_mean"] for _, v in items]
-    fig, ax = plt.subplots(figsize=(7.8, 3.8))
-    x = np.arange(len(labels))
+    y = np.arange(len(short))
     colors = ["#888888" if r >= 0.5 else "#1F8A65" for r in rvals]
-    ax.bar(x, rvals, color=colors)
-    ax.axhline(0.5, color="0.5", ls="--", lw=1)
-    ax.text(len(labels) - 0.5, 0.52, "mostly same as peak", fontsize=8, color="0.45", ha="right")
-    ax.set_xticks(x)
-    ax.set_xticklabels(short, fontsize=7.5)
-    style_axes(ax, "Feature", "How tightly tied to peak height\n(|rank correlation|)")
-    ax.set_ylim(0, 1.05)
+    fig, ax = plt.subplots(figsize=(6.8, 4.4))
+    ax.barh(y, rvals, color=colors)
+    ax.axvline(0.5, color="0.5", ls="--", lw=1)
+    ax.text(
+        0.52,
+        0.98,
+        "mostly same as peak →",
+        fontsize=8,
+        color="0.45",
+        ha="left",
+        va="top",
+        transform=ax.get_xaxis_transform(),
+    )
+    ax.set_yticks(y)
+    ax.set_yticklabels(short, fontsize=9)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 1.05)
+    style_axes(
+        ax,
+        "How tightly tied to peak height (|rank correlation|)",
+        "Feature",
+        grid_axis="x",
+    )
     fig.tight_layout()
     fig.savefig(pdf, format="pdf", bbox_inches="tight")
     plt.close(fig)
@@ -150,10 +181,50 @@ def write_figure_tex(
     path.write_text(body)
 
 
+def write_decision_table_tex(path: Path, *, data_commit: str, integrity_commit: str,
+                             thesis_commit: str, exported_utc: str) -> None:
+    """Human decision table (qualitative synthesis of the bake-off)."""
+    body = f"""% =============================================================================
+% TABLE PROVENANCE — features-decision
+% =============================================================================
+% What: Firmware recommendation for simple per-pulse numbers (Sensors 11/12).
+% Data: plant-sensor-data @ {data_commit} / {CAMPAIGN}/derived/simple_features.json
+% Export: plant-sensor-byrne-integrity @ {integrity_commit} / {SCRIPT_REL}
+% Thesis: plant-sensor-byrne-thesis @ {thesis_commit}
+% Exported (UTC): {exported_utc}
+% =============================================================================
+
+\\begin{{table}}[htbp]
+  \\centering
+  \\small
+  \\caption{{Which simple numbers belong in the first firmware report.
+    Steadiness is judged on settled training weeks (16~October--14~November).
+    Humidity agreement uses a two-to-four-minute window; humidity speed uses
+    40--80~s. ``Vs peak'' asks whether the number mostly duplicates the early
+    temperature peak. ``Dry weeks'' compares later holdout medians to training
+    (near $1$ is stable; raw humidity dip falls to about $0.63\\times$).}}
+  \\label{{tab:features-decision}}
+  \\begin{{tabular}}{{@{{}}lllll@{{}}}}
+    \\toprule
+    Number & Steadiness & Vs peak & Dry weeks & Firmware \\\\
+    \\midrule
+    Peak height & Excellent & --- & Stable & Report \\\\
+    Time to peak & Good & Mostly new & Stable & Report \\\\
+    Humidity agreement & Fair & Independent & Stable & Report \\\\
+    Humidity speed & Fair & Independent & Mostly stable & Optional \\\\
+    Total warmth & Excellent & Same as peak & Stable & Skip \\\\
+    Cool-down drop / rate & Good / fair & Mostly same as peak & Stable & Skip \\\\
+    Humidity dip (raw) & Poor & Independent & Breaks & Skip \\\\
+    Shape mismatch & Noisy (by design) & Mostly new & Stable & Offline \\\\
+    \\bottomrule
+  \\end{{tabular}}
+\\end{{table}}
+"""
+    path.write_text(body)
+
+
 def write_section(path: Path, summary: dict) -> None:
-    # Numbers are baked into prose from the decision already; summary kept for
-    # future table expansion without forcing jargon into the narrative.
-    _ = summary
+    _ = summary  # figures carry quantitative detail; table carries the decision
     body = f"""% =============================================================================
 % SECTION PROVENANCE
 % =============================================================================
@@ -163,46 +234,22 @@ def write_section(path: Path, summary: dict) -> None:
 
 \\section{{Which numbers should firmware report?}}
 
-The earlier sections showed that the early temperature warm-up is clear and
-steady, that the usual curve barely drifts after mid-October, and that humidity
-adds a second, physics-based check. A field board cannot ship every offline
-score. This section asks a practical question: of the simple numbers one could
-compute after each pulse, which ones are steady on ordinary days, which ones
-add new information rather than repeating the peak height, and which ones still
-make sense when the room dries out in winter?
+The earlier sections showed a clear, steady early warm-up and a useful humidity
+self-check. A field board cannot ship every offline score. On Sensors~11
+and~12 we compared nine simple numbers after each pulse---peak height, time to
+peak, cool-down drop and rate, total warmth, shape mismatch, raw humidity dip,
+humidity agreement (about two to four minutes), and humidity response speed
+(earlier window)---asking which are steadiest on the settled training weeks
+(16~October--14~November), which merely repeat the peak height, and which still
+hold into the drier holdout weeks.
 
-We compared nine candidates on Sensors~11 and~12: peak height, time to peak,
-cool-down drop and cool-down rate, total warmth over the first minute, shape
-mismatch to the usual curve, raw humidity dip, humidity agreement with the
-fixed-water prediction (about two to four minutes after the heater), and
-humidity response speed (same idea, earlier window). Training weeks are the
-settled stretch from 16~October through 14~November; the later weeks are a
-holdout for season drift.
+Table~\\ref{{tab:features-decision}} is the decision. Report peak temperature
+rise, time to peak, and humidity agreement; treat humidity response speed as
+optional; keep warmth, cool-down, raw humidity dip, and shape mismatch off the
+first on-device list. The bar charts below show the steadiness and
+independence numbers behind that table.
 
-\\textbf{{What should go on the device.}} Three numbers earn a place in the
-first firmware cut:
-\\begin{{itemize}}
-  \\item \\textbf{{Peak temperature rise}} --- the steadiest useful temperature
-        check and the primary integrity channel.
-  \\item \\textbf{{Time to peak}} --- fairly steady and mostly independent of
-        peak height; a cheap timing check.
-  \\item \\textbf{{Humidity agreement}} (measured $\\div$ predicted drop over
-        about two to four minutes) --- almost independent of the temperature
-        peak, and stable across the dry season.
-\\end{{itemize}}
-
-Humidity response speed is a useful \\emph{{optional}} field: it is also
-independent of peak height and is where Sensor~11's gradual humidity slowdown
-appeared, but it is noisier than the later agreement ratio.
-
-\\textbf{{What can wait.}} Total warmth and cool-down look steady, but they
-mostly move with the peak (rank correlation near $0.8$). Once peak height is
-reported, they add little new integrity information on this campaign. The raw
-humidity dip shrinks when the room dries out, so it should not be reported
-alone. Shape mismatch remains useful offline---it needs a stored template and
-shows more pulse-to-pulse scatter by design---but peak height plus time to peak
-cover the first on-device temperature cut.
-
+\\input{{figures/tab-features-decision}}
 \\input{{figures/fig-features-steadiness}}
 \\input{{figures/fig-features-independence}}
 """
@@ -265,6 +312,15 @@ def main() -> int:
             exported_utc=exported_utc,
         )
         print(f"Wrote {pdf}")
+
+    write_decision_table_tex(
+        fig_dir / "tab-features-decision.tex",
+        data_commit=data_commit,
+        integrity_commit=integrity_commit,
+        thesis_commit=thesis_commit,
+        exported_utc=exported_utc,
+    )
+    print(f"Wrote {fig_dir / 'tab-features-decision.tex'}")
 
     section_rel = "sections/05-simple-features"
     write_section(thesis / f"{section_rel}.tex", summary)
