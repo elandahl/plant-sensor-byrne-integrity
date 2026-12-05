@@ -14,24 +14,28 @@ Derived outputs land in sibling
 |--------|--------|
 | `00_hygiene.py` | `impulse_index.csv`, `calendar_splits.json`, `QC.md` |
 | `01_protocol_assessment.py` | `protocol_assessment.md`, `protocol_assessment.json` |
+| `02_shape_score.py` | `shape_templates.json`, `shape_scores.csv`, `shape_score.md` |
 | `export_hygiene_to_thesis.py` | PDF + provenance `.tex` → sibling `plant-sensor-byrne-thesis` |
 | `export_protocol_to_thesis.py` | protocol PDFs + `.tex` + `sections/02-protocol-assessment.tex` |
+| `export_shape_to_thesis.py` | shape PDFs + `.tex` + `sections/03-shape-score.tex` |
 
 ```bash
 export DATA_ROOT=../plant-sensor-data/byrne417/impulse-staircase-2026q4/raw
 export THESIS_ROOT=../plant-sensor-byrne-thesis
 python3 analysis/00_hygiene.py
 python3 analysis/01_protocol_assessment.py
-python3 analysis/export_protocol_to_thesis.py
+python3 analysis/02_shape_score.py
+python3 analysis/export_shape_to_thesis.py
 ```
 
 | Script | Workstream |
 |--------|------------|
 | `00_hygiene.py` | Deduplicate, filter firmware, build impulse index |
 | `01_protocol_assessment.py` | A — protocol performance |
+| `02_shape_score.py` | H — usual early shape + RMS mismatch over time |
 | `export_hygiene_to_thesis.py` | Hygiene PDFs → `plant-sensor-byrne-thesis` |
 | `export_protocol_to_thesis.py` | Protocol PDFs → `plant-sensor-byrne-thesis` |
-| `02_shape_score.py` | H — template distance over time |
+| `export_shape_to_thesis.py` | Shape PDFs → `plant-sensor-byrne-thesis` |
 | `03_metric_bakeoff.py` | B — extractors + blind scoring hooks |
 | `04_thermal_fit.py` | C — lumped thermal model |
 | `05_prbs_simulate.py` | D — PRBS on recorded drift |

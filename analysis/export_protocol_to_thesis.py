@@ -141,14 +141,14 @@ def plot_peak_over_drift(assess: dict, pdf: Path) -> None:
 
 
 def plot_uptime(assess: dict, pdf: Path) -> None:
-    """Omit the final calendar day: the archive was cut mid-day."""
+    """Daily complete counts through the archive end (including pull day)."""
     series = assess["series"]
-    dates = pd.to_datetime(series["dates"][:-1])
+    dates = pd.to_datetime(series["dates"])
     fig, ax = plt.subplots(figsize=(7.2, 3.4))
     for node in NODES:
         ax.plot(
             dates,
-            series["daily_complete_count"][node][:-1],
+            series["daily_complete_count"][node],
             color=COLORS[node],
             lw=1.5,
             label=LABELS[node],
@@ -299,9 +299,10 @@ something shared in the room---for example the Wi-Fi, the Raspberry~Pi
 that collects the data, or a brief power blip---not a single bad
 sensor board. The archive does not record which of those it was.
 
-4~December is omitted from the uptime figure on purpose: the data
-pull stopped mid-day, so a short count that day would look like a
-dropout when it is only an incomplete download.
+The archive ends on 4~December when the files were copied from the lab
+Pi; that day therefore shows fewer pulses than a full 48-cycle day. That
+is simply when data collection for this archive stopped---not a hygiene
+or uptime fault.
 """
     path.write_text(body)
 
@@ -351,14 +352,14 @@ def main() -> int:
             "tex": "fig-protocol-uptime.tex",
             "label": "fig:protocol-uptime",
             "what": (
-                "Daily complete heat-pulse cycle counts per sensor (uptime / cadence); "
-                "final archive day omitted (mid-day pull)."
+                "Daily complete heat-pulse cycle counts per sensor (uptime / cadence), "
+                "through the archive pull on 4 December."
             ),
             "caption": (
                 "Complete heat-pulse cycles recorded each day for the three Byrne Hall~417 "
                 "sensors. The dotted line marks the nominal cadence of about 48 cycles per "
-                "sensor per day. The final calendar day of the data pull is omitted because "
-                "the archive was cut mid-day."
+                "sensor per day. 4~December is shorter because the archive pull ended that "
+                "afternoon---not because of an uptime fault."
             ),
             "plot": lambda p: plot_uptime(assess, p),
         },
