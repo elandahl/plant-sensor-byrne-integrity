@@ -1,6 +1,6 @@
 # Byrne 417 impulse campaign — analysis and next-step plan
 
-**Audience:** MS thesis chapter (Misha) + Feature 3 integrity R&D  
+**Audience:** MS thesis chapter + Feature 3 integrity R&D  
 **Data:** [`elandahl/plant-sensor-data`](https://github.com/elandahl/plant-sensor-data) → `byrne417/impulse-staircase-2026q4/` ([DATASET.md](DATASET.md))  
 **Firmware / ops:** [`elandahl/plant-sensor-server`](https://github.com/elandahl/plant-sensor-server) (`lab/byrne417_10/`, roadmap Feature 3)  
 **Ops rollback tag:** `pre-byrne-campaign-split`
@@ -91,7 +91,13 @@ This campaign used **single impulses ~every 30 min** with dense-then-sparse samp
 
 **Deliverable:** bake-off table + recommendation for firmware `integrity` JSON fields.
 
-**Script stub:** `analysis/03_metric_bakeoff.py`
+**Status (simple-number cut, 2026-12-05):** On settled Sensors~11/12 weeks, report
+`peak_dT`, `t_peak`, and humidity agreement (2–4~min); optional humidity speed;
+skip raw humidity dip / warmth / cool-down as on-device fields; keep shape offline
+for now. See `analysis/03_simple_features.py` and thesis §05. Full blind M1–M5
+bake-off still pending (`03_metric_bakeoff.py`).
+
+**Scripts:** `analysis/03_simple_features.py`; stub `analysis/03_metric_bakeoff.py`
 
 ---
 

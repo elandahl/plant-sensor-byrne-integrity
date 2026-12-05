@@ -31,8 +31,14 @@ export THESIS_ROOT=../plant-sensor-byrne-thesis
 cd ../plant-sensor-data/byrne417/impulse-staircase-2026q4/raw && shasum -a 256 -c ../CHECKSUMS.sha256
 python3 analysis/00_hygiene.py
 python3 analysis/01_protocol_assessment.py
-python3 analysis/export_hygiene_to_thesis.py     # hygiene PDFs → thesis repo
-python3 analysis/export_protocol_to_thesis.py    # protocol PDFs → thesis repo
+python3 analysis/02_shape_score.py
+python3 analysis/07_humidity_channel.py
+python3 analysis/03_simple_features.py
+python3 analysis/export_hygiene_to_thesis.py           # hygiene PDFs → thesis
+python3 analysis/export_protocol_to_thesis.py          # protocol PDFs → thesis
+python3 analysis/export_shape_to_thesis.py             # shape PDFs → thesis
+python3 analysis/export_humidity_to_thesis.py          # humidity PDFs → thesis
+python3 analysis/export_simple_features_to_thesis.py   # firmware-number decision → thesis
 ```
 
 Primary human docs: [`protocols/PLAN.md`](protocols/PLAN.md), [`protocols/DATASET.md`](protocols/DATASET.md).

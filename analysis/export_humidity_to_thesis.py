@@ -280,6 +280,9 @@ cool-down. The fast burst itself warms the chip a little. That is a small bias
 on a $\\sim 1.2\\,^\\circ\\mathrm{{F}}$ pulse, but it is worth accounting for in
 future protocols.
 
+The next section asks which of these temperature and humidity numbers belong
+in the first on-device report.
+
 \\input{{figures/fig-humidity-pulse}}
 \\input{{figures/fig-humidity-agreement}}
 \\input{{figures/fig-humidity-speed}}

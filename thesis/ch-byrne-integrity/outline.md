@@ -39,6 +39,7 @@ Working title ideas:
 - Synthetic curves; thinning study; humidity channel  
 - Blind event outcome (after reveal)  
 - Shape/aging time series  
+- Simple-feature bakeoff → firmware report fields (peak, time-to-peak, humidity agreement)  
 
 ## 7. Results — physical model
 
