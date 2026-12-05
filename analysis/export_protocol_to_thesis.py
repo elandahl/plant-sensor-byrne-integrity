@@ -141,13 +141,14 @@ def plot_peak_over_drift(assess: dict, pdf: Path) -> None:
 
 
 def plot_uptime(assess: dict, pdf: Path) -> None:
+    """Omit the final calendar day: the archive was cut mid-day."""
     series = assess["series"]
-    dates = pd.to_datetime(series["dates"])
+    dates = pd.to_datetime(series["dates"][:-1])
     fig, ax = plt.subplots(figsize=(7.2, 3.4))
     for node in NODES:
         ax.plot(
             dates,
-            series["daily_complete_count"][node],
+            series["daily_complete_count"][node][:-1],
             color=COLORS[node],
             lw=1.5,
             label=LABELS[node],
@@ -276,6 +277,27 @@ ${n10['peak_over_drift']:.2f}$) and should be re-placed before PRBS scoring.
 \\input{{figures/fig-protocol-peak-distribution}}
 \\input{{figures/fig-protocol-peak-over-drift}}
 \\input{{figures/fig-protocol-uptime}}
+
+\\subsection*{{Why some days fall below 48 pulses}}
+
+Most small dips on the daily count chart are not failures.
+The heaters run about every thirty minutes on a fixed schedule.
+Depending on how that schedule lines up with the calendar day, a
+UTC day can land 47 pulses instead of 48 even when nothing was
+offline. That is expected software timing, not a dropout. It can
+look like ``only one sensor dipped'' on a given day simply because
+the three sensors are slightly out of step with each other.
+
+The clear real outage is 24~October (the deeper dip near late
+October). Overnight, all three sensors stopped posting together for
+roughly an hour, then came back together. That pattern points to
+something shared in the room---for example the Wi-Fi, the Raspberry~Pi
+that collects the data, or a brief power blip---not a single bad
+sensor board. The archive does not record which of those it was.
+
+4~December is omitted from the uptime figure on purpose: the data
+pull stopped mid-day, so a short count that day would look like a
+dropout when it is only an incomplete download.
 """
     path.write_text(body)
 
@@ -324,11 +346,15 @@ def main() -> int:
             "pdf": "fig-protocol-uptime.pdf",
             "tex": "fig-protocol-uptime.tex",
             "label": "fig:protocol-uptime",
-            "what": "Daily complete heat-pulse cycle counts per sensor (uptime / cadence).",
+            "what": (
+                "Daily complete heat-pulse cycle counts per sensor (uptime / cadence); "
+                "final archive day omitted (mid-day pull)."
+            ),
             "caption": (
                 "Complete heat-pulse cycles recorded each day for the three Byrne Hall~417 "
                 "sensors. The dotted line marks the nominal cadence of about 48 cycles per "
-                "sensor per day."
+                "sensor per day. The final calendar day of the data pull is omitted because "
+                "the archive was cut mid-day."
             ),
             "plot": lambda p: plot_uptime(assess, p),
         },
